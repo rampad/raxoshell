@@ -12,7 +12,7 @@ Sin agentes: todo va por SSH con las herramientas que ya tiene el servidor. **No
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
 ![macOS · Windows · Linux](https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-escritorio-555)
 
-**[⬇️ Descargar](https://github.com/rampad/raxoshell/releases/latest)** · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/) · Español / English
+**[⬇️ Descargar](https://github.com/rampad/raxoshell/releases/latest)** · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/) · **Español** · [English](README.en.md)
 
 <img src="docs/screenshots/overview.jpg" alt="Vista general de RaxoShell" width="900">
 
