@@ -2238,6 +2238,15 @@
     "No se pudo cambiar el servicio": "Couldn’t change the service",
     "Procesador": "Processor",
     "Disco ({0})": "Disk ({0})",
+    "{0} está desconectado. Pulsa «Conectar» para volver a usarlo.": "{0} is disconnected. Click “Connect” to use it again.",
+    "{0} desconectado: RaxoShell ya no intentará conectarse": "{0} disconnected: RaxoShell won’t try to connect anymore",
+    "Conectando con {0}…": "Connecting to {0}…",
+    "Volver a conectar y vigilar este servidor": "Connect and monitor this server again",
+    "Cerrar la conexión y dejar de intentar conectar hasta que pulses «Conectar»": "Close the connection and stop trying to connect until you click “Connect”",
+    "Desconectado. RaxoShell no intenta conectarse a este servidor.": "Disconnected. RaxoShell isn’t trying to connect to this server.",
+    "Dejar de intentar conectar": "Stop trying to connect",
+    "Ese servidor ya no existe": "That server no longer exists",
+    "Desconectado. Pulsa «Conectar» para volver a vigilar este servidor.": "Disconnected. Click “Connect” to monitor this server again.",
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN;
   else root.EN = EN;

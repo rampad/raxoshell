@@ -77,7 +77,11 @@ const App = {
     document.getElementById('nav-keys').onclick = () => this.go({ view: 'keys' });
 
     api.servers.onStatus((id, state, message) => {
+      const was = State.status[id]?.state;
       State.status[id] = { state, message };
+      if (state === 'paused') delete State.stats[id]; // sin cifras viejas en la barra lateral y la tarjeta
+      // al desconectar o volver a conectar cambia la cabecera del servidor (botón Conectar / Desconectar)
+      if ((was === 'paused') !== (state === 'paused') && State.route.view === 'server' && State.route.id === id) this.go(State.route);
       this.updateSidebar(id);
       this.notify(id);
     });
@@ -316,10 +320,14 @@ const App = {
         h('div', {}, h('h1', {}, s.name), h('div', { class: 'sub' }, `${s.ssh.username}@${s.ssh.host}:${s.ssh.port || 22}`, s.ssh.jumpId && server(s.ssh.jumpId) ? h('span', { class: 'faint' }, ' · ' + _t('vía {0}', server(s.ssh.jumpId).name)) : null)),
         h('span', { class: 'spacer' }),
         this.statusEl,
-        h('button', { class: 'btn', title: _t('Reconectar'), onclick: async () => {
-          toast(_t('Reconectando…'));
-          try { await api.servers.reconnect(s.id); } catch (e) { toast(e.message, true); }
-        } }, icon('refresh'), _t('Reconectar')),
+        status.state === 'paused'
+          ? h('button', { class: 'btn primary', title: _t('Volver a conectar y vigilar este servidor'), onclick: () => ServerPower.connect(s.id) }, icon('plug'), _t('Conectar'))
+          : h('button', { class: 'btn', title: _t('Reconectar'), onclick: async () => {
+            toast(_t('Reconectando…'));
+            try { await api.servers.reconnect(s.id); } catch (e) { toast(e.message, true); }
+          } }, icon('refresh'), _t('Reconectar')),
+        status.state === 'paused' ? null
+          : h('button', { class: 'btn', title: _t('Cerrar la conexión y dejar de intentar conectar hasta que pulses «Conectar»'), onclick: () => ServerPower.disconnect(s.id) }, icon('pause'), _t('Desconectar')),
         h('button', { class: 'btn', title: _t('Escritorio remoto (VNC) en una ventana aparte'), onclick: () => api.win.openVnc(s.id) }, icon('layout4'), _t('Escritorio')),
         h('button', { class: 'btn', onclick: () => ServerForm.open(s) }, icon('settings'), _t('Configurar'))),
       h('div', { class: 'tabs' },

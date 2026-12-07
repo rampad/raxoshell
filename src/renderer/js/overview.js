@@ -191,6 +191,10 @@ const OverviewView = {
       statsLine: h('div', { class: 'stats-line' }),
       errText: h('div'),
       waiting: h('div', { class: 'waiting' }, _t('Conectando…')),
+      paused: h('div', { class: 'errbox paused-box' },
+        h('div', {}, _t('Desconectado. RaxoShell no intenta conectarse a este servidor.')),
+        h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } },
+          h('button', { class: 'btn small primary', onclick: (e) => { e.stopPropagation(); ServerPower.connect(s.id); } }, icon('plug'), _t('Conectar')))),
     };
     c.pill = h('span', { class: 'pill' }, h('span', { class: 'dot' }), c.pillText);
     c.live = h('div', {},
@@ -209,6 +213,7 @@ const OverviewView = {
           try { await api.servers.reconnect(s.id); } catch (err) { toast(err.message, true); }
         } }, icon('refresh'), _t('Reintentar')),
         h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); Diag.dialog(s.id); } }, icon('eye'), _t('Diagnóstico')),
+        h('button', { class: 'btn small', title: _t('Dejar de intentar conectar'), onclick: (e) => { e.stopPropagation(); ServerPower.disconnect(s.id); } }, icon('pause'), _t('Desconectar')),
         h('button', { class: 'btn small ghost', onclick: (e) => { e.stopPropagation(); ServerForm.open(s); } }, icon('settings'), _t('Configurar'))));
 
     const actions = [h('button', { class: 'btn small', title: _t('Abrir terminal'), onclick: go('terminal') }, icon('terminal'), 'Terminal')];
@@ -217,7 +222,7 @@ const OverviewView = {
 
     c.el = h('div', { class: 'srv-card', onclick: () => App.go({ view: 'server', id: s.id, tab: 'resumen' }) },
       h('div', { class: 'top' }, h('div', { class: 'ttl' }, h('b', {}, s.name), c.meta), c.pill),
-      c.live, c.waiting, c.err,
+      c.live, c.waiting, c.err, c.paused,
       h('div', { class: 'foot' }, c.statsLine, ...actions));
     this.cards[s.id] = c;
     return c.el;
@@ -240,11 +245,14 @@ const OverviewView = {
     c.el.className = 'srv-card s-' + (down && status.state === 'connecting' ? 'error' : status.state);
     c.pillText.textContent = STATE_LABEL[status.state];
     c.meta.textContent = [`${s.ssh.username}@${s.ssh.host}`, st && st.os, st && _t('activo {0}', fmtUptime(st.uptime))].filter(Boolean).join(' · ');
-    c.err.style.display = down ? '' : 'none';
+    const paused = status.state === 'paused';
+    c.paused.style.display = paused ? '' : 'none';
+    c.err.style.display = down && !paused ? '' : 'none';
     c.errText.replaceChildren(...Diag.box(id));
     c.live.style.display = !down && st ? '' : 'none';
-    c.waiting.style.display = !down && !st ? '' : 'none';
-    if (!st || down) {
+    c.waiting.style.display = !down && !st && !paused ? '' : 'none';
+    if (paused) c.live.style.display = 'none';
+    if (!st || down || paused) {
       c.statsLine.replaceChildren();
       return;
     }
@@ -298,6 +306,13 @@ const OverviewView = {
       h('button', { class: 'btn small icon', title: 'Terminal', onclick: go('terminal') }, icon('terminal')));
 
     tr.onclick = () => App.go({ view: 'server', id, tab: 'resumen' });
+    if (status.state === 'paused') {
+      tr.replaceChildren(nameCell,
+        h('td', { colspan: 9, class: 'faint' }, _t('Desconectado'), ' ',
+          h('button', { class: 'btn small', onclick: (e) => { e.stopPropagation(); ServerPower.connect(id); } }, icon('plug'), _t('Conectar'))),
+        actions);
+      return;
+    }
     if (down || !st) {
       tr.replaceChildren(nameCell,
         h('td', { colspan: 9, class: down ? 'err' : 'faint' }, down ? (status.message || STATE_LABEL[status.state]) : _t('Conectando…')),

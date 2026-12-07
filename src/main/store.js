@@ -310,6 +310,15 @@ function setDesktopPassword(id, pw) {
   d.password = pw ? encrypt(pw) : '';
   writeRaw(data);
 }
+// Desconectado a mano: no se vigila ni se intenta conectar hasta que se pulse «Conectar» (persiste al reiniciar)
+function setServerPaused(id, paused) {
+  const data = readData();
+  const s = data.servers.find((x) => x.id === id);
+  if (!s) throw new Error(_t('Ese servidor ya no existe'));
+  if (paused) s.paused = true; else delete s.paused;
+  writeRaw(data);
+}
+
 function touchDesktop(id) {
   const data = readData();
   const d = (data.desktops || []).find((x) => x.id === id);
@@ -531,6 +540,7 @@ function saveServer(input) {
   const id = input.id || crypto.randomUUID();
   const existing = data.servers.find((x) => x.id === id);
   const next = mapSecrets({ ...input, id }, (v) => v);
+  delete next.paused; // guardar la configuración = volver a conectar
   // perfil: el elegido en el formulario, el que ya tenía o el activo
   const pids = new Set(data.profiles.map((p) => p.id));
   next.profileId = pids.has(input.profileId) ? input.profileId : existing?.profileId || data.activeProfile;
@@ -693,6 +703,7 @@ function migrateInlineKeys(describe) {
 }
 
 module.exports = {
+  setServerPaused,
   getSettings, saveSettings, listServers, getServer, saveServer, deleteServer, getHostKey, setHostKey, forgetHostKey,
   listKeys, getKey, addKey, renameKey, deleteKey, migrateInlineKeys,
   exportData, importData, getVnc, setVnc, listBackupJobs, allBackupJobs, getBackupJob, saveBackupJob, deleteBackupJob, listDesktops, getDesktop, saveDesktop, setDesktopPassword, touchDesktop, deleteDesktop,

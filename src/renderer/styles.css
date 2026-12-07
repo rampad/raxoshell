@@ -1970,3 +1970,7 @@ dialog.about-dialog:not([open]) { display: none; }
 
 /* Servidores Windows: sin columnas de permisos/dueño de Unix */
 .files-win .c-perm, .files-win .c-owner { display: none; }
+
+/* Servidor desconectado a mano */
+.srv-card .paused-box { color: var(--text-2); border-color: var(--border); background: var(--bg-3); }
+.dot.paused { background: var(--text-3); box-shadow: none; }

@@ -309,12 +309,11 @@ function markDown(id, state, raw) {
 }
 
 ssh.events.on('status', (id, state, message) => {
-  // servidor de otro perfil (se acaba de desconectar al cambiar): no cuenta
-  if (!activeServers().some((s) => s.id === id)) return;
+  // servidor de otro perfil (se acaba de desconectar al cambiar) o desconectado a mano: no cuenta
+  if (!activeServers().some((s) => s.id === id && !s.paused)) return;
   if (state === 'error' || state === 'offline') message = markDown(id, state, message || _t('Conexión cerrada'));
   status.set(id, { state, message: message || '' });
-  if (state !== 'online') stats.reset(id);
-  winhost.reset(id);
+  if (state !== 'online') { stats.reset(id); winhost.reset(id); }
   if (state === 'error' || state === 'offline') {
     const p = polling.get(id) || {};
     p.nextTry = Date.now() + RETRY_MS;
@@ -414,7 +413,7 @@ function schedulePoll() {
   clearInterval(pollTimer);
   if (appSettings().appMode === 'terminal') return; // modo solo terminal: no se vigila nada en segundo plano
   pollTimer = setInterval(() => {
-    for (const s of activeServers()) pollOne(s.id);
+    for (const s of activeServers()) if (!s.paused) pollOne(s.id);
   }, appSettings().pollSeconds * 1000);
 }
 
@@ -426,7 +425,7 @@ function handle(channel, fn) {
       return { ok: true, value: await fn(...args) };
     } catch (err) {
       // errores recientes (anonimizados) para adjuntarlos, si el usuario quiere, a un reporte de bug
-      if (!['CANCELLED', 'NEED_SUDO', 'EACCES'].includes(err.code)) feedback.recordError(channel, { message: ssh.friendlyError(err) });
+      if (!['CANCELLED', 'NEED_SUDO', 'EACCES', 'PAUSED'].includes(err.code)) feedback.recordError(channel, { message: ssh.friendlyError(err) });
       return { ok: false, error: ssh.friendlyError(err), code: err.code };
     }
   });
@@ -434,7 +433,7 @@ function handle(channel, fn) {
 
 handle('servers:list', () => activeServers().map((s) => ({
   ...s,
-  status: status.get(s.id) || { state: 'connecting' },
+  status: s.paused ? { state: 'paused', message: '' } : status.get(s.id) || { state: 'connecting' },
   extras: { summary: extras.get(s.id)?.summary || null, updates: extras.get(s.id)?.updates || null },
 })));
 
@@ -470,7 +469,23 @@ handle('servers:delete', async (id) => {
   polling.delete(id);
 });
 
+// Desconectar: cierra la conexión, sus túneles y bases de datos, y deja de intentarlo (hasta «Conectar»)
+handle('servers:disconnect', async (id) => {
+  store.setServerPaused(id, true);
+  await stopServer(id);
+  status.set(id, { state: 'paused', message: '' });
+  send('server:status', id, 'paused', '');
+  updateTrayBadge();
+});
+handle('servers:connect', async (id) => {
+  store.setServerPaused(id, false);
+  status.set(id, { state: 'connecting', message: '' });
+  send('server:status', id, 'connecting', '');
+  polling.set(id, { busy: false, nextTry: 0 });
+  await pollOne(id);
+});
 handle('servers:reconnect', async (id) => {
+  if (store.getServer(id).paused) store.setServerPaused(id, false);
   await db.closeServer(id);
   ssh.disconnect(id);
   polling.set(id, { busy: false, nextTry: 0 });
@@ -485,7 +500,10 @@ const unlocked = new Set(); // perfiles desbloqueados en esta sesión
 const pinFails = new Map(); // id -> { n, until }
 function isLocked(pid) { return !unlocked.has(pid) && store.profileHasPin(pid); }
 function activeServers() { return isLocked(store.activeProfileId()) ? [] : store.listServers(); }
-ssh.setGuard((s) => { if (isLocked(s.profileId)) throw Object.assign(new Error(_t('El perfil está bloqueado con PIN')), { code: 'LOCKED' }); });
+ssh.setGuard((s) => {
+  if (isLocked(s.profileId)) throw Object.assign(new Error(_t('El perfil está bloqueado con PIN')), { code: 'LOCKED' });
+  if (s.paused) throw Object.assign(new Error(_t('{0} está desconectado. Pulsa «Conectar» para volver a usarlo.', s.name)), { code: 'PAUSED' });
+});
 
 // Lista para la interfaz: de los perfiles bloqueados solo se dice cuántos servidores tienen.
 function profileList() {

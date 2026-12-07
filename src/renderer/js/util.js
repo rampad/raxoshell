@@ -240,7 +240,19 @@ function rootDisk(stats) {
   return stats.disks.find((d) => d.mount === '/') || stats.disks[0];
 }
 
-const STATE_LABEL = { online: _t('En línea'), connecting: _t('Conectando…'), error: _t('Error'), offline: _t('Desconectado') };
+const STATE_LABEL = { online: _t('En línea'), connecting: _t('Conectando…'), error: _t('Error'), offline: _t('Sin conexión'), paused: _t('Desconectado') };
+
+// Desconectar a mano (deja de intentar conectar) y volver a conectar
+const ServerPower = {
+  async disconnect(id) {
+    try { await api.servers.disconnect(id); toast(_t('{0} desconectado: RaxoShell ya no intentará conectarse', server(id)?.name || '')); }
+    catch (e) { toast(e.message, true); }
+  },
+  async connect(id) {
+    toast(_t('Conectando con {0}…', server(id)?.name || ''));
+    try { await api.servers.connect(id); } catch (e) { toast(e.message, true); }
+  },
+};
 
 // Estado global
 const State = {

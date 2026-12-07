@@ -121,6 +121,8 @@ contextBridge.exposeInMainWorld('api', {
     save: (s) => call('servers:save', s),
     remove: (id) => call('servers:delete', id),
     reconnect: (id) => call('servers:reconnect', id),
+    disconnect: (id) => call('servers:disconnect', id),
+    connect: (id) => call('servers:connect', id),
     forgetHostKey: (id) => call('servers:forgetHostKey', id),
     checkUpdates: (id) => call('servers:checkUpdates', id),
     platform: (id) => call('servers:platform', id),

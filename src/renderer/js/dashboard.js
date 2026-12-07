@@ -158,7 +158,8 @@ const DashboardView = {
     const status = State.status[id] || { state: 'connecting' };
     if (!st) {
       e.waiting.style.display = '';
-      e.waiting.textContent = status.state === 'error' ? status.message : _t('Esperando datos del servidor…');
+      e.waiting.textContent = status.state === 'error' ? status.message
+        : status.state === 'paused' ? _t('Desconectado. Pulsa «Conectar» para volver a vigilar este servidor.') : _t('Esperando datos del servidor…');
       e.waiting.className = status.state === 'error' ? 'empty err' : 'empty';
       return;
     }
