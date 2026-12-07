@@ -1,0 +1,95 @@
+{
+  "name": "raxoshell",
+  "productName": "RaxoShell",
+  "version": "0.1.0",
+  "description": "Panel de servidores por SSH: monitoreo, terminal, Postgres y Redis",
+  "main": "src/main/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "bash scripts/build-mac.sh",
+    "vendor": "node scripts/build-vendor.js",
+    "postinstall": "node scripts/brand-dev-electron.js",
+    "brand-dev": "node scripts/brand-dev-electron.js",
+    "dist:win": "bash scripts/build-win.sh"
+  },
+  "build": {
+    "appId": "local.raxoshell.app",
+    "productName": "RaxoShell",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": "dir",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "RaxoShell se conecta por SSH a tus servidores en la red local o VPN."
+      },
+      "icon": "build/icon.icns"
+    },
+    "files": [
+      "src/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "buildResources": "build"
+    },
+    "mas": {
+      "entitlements": "build/entitlements.mas.plist",
+      "entitlementsInherit": "build/entitlements.mas.inherit.plist",
+      "entitlementsLoginHelper": "build/entitlements.mas.inherit.plist",
+      "hardenedRuntime": false,
+      "type": "distribution",
+      "icon": "build/icon.icns",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "RaxoShell se conecta por SSH a tus servidores en la red local o VPN."
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "executableName": "RaxoShell",
+      "files": [
+        "!node_modules/cpu-features/build/**",
+        "!node_modules/ssh2/lib/protocol/crypto/build/**",
+        "!scripts/**"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RaxoShell",
+      "artifactName": "RaxoShell-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "ioredis": "^5.11.1",
+    "pg": "^8.23.1",
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.25.0",
+    "@novnc/novnc": "^1.6.0"
+  },
+  "allowScripts": {
+    "electron@38.8.6": true,
+    "cpu-features": false,
+    "ssh2": false,
+    "electron-winstaller": false
+  }
+}

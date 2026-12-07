@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:" />
+  <title>RaxoShell</title>
+  <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="drag"></div>
+    <div class="brand"><span>RaxoShell</span><button id="profile-switch" class="profile-switch"></button></div>
+    <button id="open-palette" class="side-search"></button>
+    <nav>
+      <button class="nav-item" data-nav="overview" id="nav-overview">
+        <span class="ico"></span> <span data-t>Vista general</span>
+      </button>
+      <button class="nav-item" data-nav="terminals" id="nav-terms">
+        <span class="ico"></span> <span data-t>Terminales</span> <span id="terms-count" class="nav-count"></span>
+      </button>
+      <button class="nav-item" data-nav="logs" id="nav-logs">
+        <span class="ico"></span> Logs <span id="logs-count" class="nav-count"></span>
+      </button>
+      <button class="nav-item" data-nav="snippets" id="nav-cmds">
+        <span class="ico"></span> <span data-t>Comandos</span>
+      </button>
+      <button class="nav-item" data-nav="tunnels" id="nav-tunnels">
+        <span class="ico"></span> <span data-t>Túneles</span> <span id="tunnels-count" class="nav-count"></span>
+      </button>
+      <button class="nav-item" data-nav="desktops" id="nav-desktops">
+        <span class="ico"></span> <span data-t>Escritorio remoto</span>
+      </button>
+      <button class="nav-item" data-nav="backups" id="nav-backups">
+        <span class="ico"></span> <span data-t>Copias de seguridad</span>
+      </button>
+      <button class="nav-item" data-nav="keys" id="nav-keys">
+        <span class="ico"></span> <span data-t>Llavero SSH</span>
+      </button>
+      <div class="nav-label" data-t>Servidores</div>
+      <div id="server-list"></div>
+    </nav>
+    <div class="side-foot">
+      <button id="open-feedback" class="nav-item"></button>
+      <button id="open-settings" class="nav-item"></button>
+      <button id="open-alerts" class="nav-item"></button>
+      <span id="alerts-count" class="count-badge" style="display:none"></span>
+      <button id="add-server" class="btn full" data-t>Añadir servidor</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="drag top"></div>
+    <div id="view"></div>
+  </main>
+
+  <dialog id="modal"></dialog>
+  <div id="toast"></div>
+
+  <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="../i18n/en.js"></script>
+  <script src="../i18n/i18n.js"></script>
+  <script src="../i18n/boot.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/shortcuts.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/sudo.js"></script>
+  <script src="js/logs.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/diag.js"></script>
+  <script src="js/overview.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/predict.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/postgres.js"></script>
+  <script src="js/redis.js"></script>
+  <script src="js/cron.js"></script>
+  <script src="js/services.js"></script>
+  <script src="js/processes.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/taskrun.js"></script>
+  <script src="js/docker.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/files.js"></script>
+  <script src="js/diskusage.js"></script>
+  <script src="js/loghub.js"></script>
+  <script src="js/snippets.js"></script>
+  <script src="js/tunnels.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/keys.js"></script>
+  <script src="js/feedback.js"></script>
+  <script src="js/profiles.js"></script>
+  <script src="vendor/novnc.js"></script>
+  <script src="js/vnc.js"></script>
+  <script src="js/desktops.js"></script>
+  <script src="js/backups.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/sshimport.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

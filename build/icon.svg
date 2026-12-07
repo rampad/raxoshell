@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2433"/>
+      <stop offset="1" stop-color="#0d1017"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".03"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+  <!-- Cuerpo con la forma y márgenes de los iconos de macOS (824 px dentro de 1024) -->
+  <g filter="url(#shadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  </g>
+  <!-- Tres servidores -->
+  <g>
+    <rect x="232" y="250" width="560" height="120" rx="30" fill="#262c3b"/>
+    <rect x="232" y="402" width="560" height="120" rx="30" fill="#262c3b"/>
+    <rect x="232" y="554" width="560" height="120" rx="30" fill="#262c3b"/>
+    <circle cx="300" cy="310" r="20" fill="#3ecf8e"/>
+    <circle cx="300" cy="462" r="20" fill="#3ecf8e"/>
+    <circle cx="300" cy="614" r="20" fill="#f5b942"/>
+    <rect x="352" y="298" width="200" height="24" rx="12" fill="#5b8cff"/>
+    <rect x="352" y="450" width="260" height="24" rx="12" fill="#5b8cff" opacity=".75"/>
+    <rect x="352" y="602" width="150" height="24" rx="12" fill="#5b8cff" opacity=".55"/>
+  </g>
+  <!-- Prompt de terminal -->
+  <g fill="none" stroke="#e6e8ee" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M262 742 L330 790 L262 838"/>
+    <path d="M372 838 H480"/>
+  </g>
+</svg>
