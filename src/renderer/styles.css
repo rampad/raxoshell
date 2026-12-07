@@ -1991,3 +1991,21 @@ dialog.about-dialog:not([open]) { display: none; }
 .upd-bar i { display: block; height: 100%; width: 0; background: var(--accent, #5b8cff); transition: width .2s; }
 .upd-notes { white-space: pre-wrap; max-height: 320px; overflow: auto; background: var(--bg-deep); padding: 12px; border-radius: 8px; font-size: 12.5px; font-family: inherit; }
 dialog.upd-dialog { width: min(560px, calc(100vw - 40px)); }
+
+/* Vista general: tamaño de las tarjetas (S · M · L) */
+.size-seg .seg-btn { min-width: 30px; justify-content: center; font-weight: 600; }
+.grid-overview.size-s { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.size-s .srv-card { padding: 14px 14px 10px; }
+.size-s .srv-card .ttl b { font-size: 14px; }
+.size-s .gauges { margin: 12px 0 4px; gap: 4px; }
+.size-s .gauge .ring, .size-s .gauge svg { width: 58px; height: 58px; }
+.size-s .gauge .pct { font-size: 13px; }
+.size-s .gauge .sub, .size-s .spark-head, .size-s .srv-card canvas, .size-s .srv-card .chips { display: none; }
+.size-s .srv-card .foot { margin-top: 8px; }
+.grid-overview.size-l { grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 20px; }
+.size-l .srv-card { padding: 22px 22px 16px; }
+.size-l .srv-card .ttl b { font-size: 17px; }
+.size-l .gauge .ring, .size-l .gauge svg { width: 110px; height: 110px; }
+.size-l .gauge .pct { font-size: 21px; }
+.size-l .srv-card canvas { height: 90px; }
+.size-s .srv-card .meta { white-space: nowrap !important; display: block; overflow: hidden; text-overflow: ellipsis; }

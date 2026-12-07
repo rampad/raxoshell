@@ -81,12 +81,15 @@ const OverviewView = {
     this.cards = {};
     this.rows = {};
     try { this.mode = localStorage.getItem('overviewMode') || 'cards'; } catch { /* sin storage */ }
+    this.size = lsGet('overview.cardSize', 'm'); // tamaño de las tarjetas: s | m | l
     this.sub = h('div', { class: 'sub' });
     this.modeSeg = h('div', { class: 'seg' });
+    this.sizeSeg = h('div', { class: 'seg size-seg' });
     root.append(
       h('div', { class: 'header' },
         h('div', {}, h('h1', {}, _t('Vista general')), this.sub),
         h('span', { class: 'spacer' }),
+        State.servers.length ? this.sizeSeg : null,
         State.servers.length ? this.modeSeg : null,
         h('button', { class: 'btn primary', onclick: () => ServerForm.open() }, icon('plus'), _t('Añadir servidor')))
     );
@@ -132,6 +135,12 @@ const OverviewView = {
     this.histTimer = setInterval(() => this.loadHist(), 5 * 60000);
   },
 
+  setSize(z) {
+    this.size = z;
+    lsSet('overview.cardSize', z);
+    this.renderMode();
+  },
+
   setMode(m) {
     this.mode = m;
     try { localStorage.setItem('overviewMode', m); } catch { /* sin storage */ }
@@ -142,6 +151,10 @@ const OverviewView = {
     this.modeSeg.replaceChildren(
       h('button', { class: 'seg-btn' + (this.mode === 'cards' ? ' on' : ''), onclick: () => this.setMode('cards') }, icon('grid'), _t('Tarjetas')),
       h('button', { class: 'seg-btn' + (this.mode === 'table' ? ' on' : ''), onclick: () => this.setMode('table') }, icon('logs'), _t('Tabla')));
+    // Tamaño de las tarjetas (solo en modo tarjetas)
+    this.sizeSeg.style.display = this.mode === 'cards' ? '' : 'none';
+    this.sizeSeg.replaceChildren(...[['s', 'S', _t('Tarjetas pequeñas: caben más servidores')], ['m', 'M', _t('Tarjetas medianas')], ['l', 'L', _t('Tarjetas grandes: anillos y gráfica más grandes')]].map(([z, l, title]) =>
+      h('button', { class: 'seg-btn' + (this.size === z ? ' on' : ''), title, onclick: () => this.setSize(z) }, l)));
     this.cards = {};
     this.rows = {};
     if (this.mode === 'table') {
@@ -158,7 +171,7 @@ const OverviewView = {
         tbody.append(this.rows[s.id]);
       }
     } else {
-      const grid = h('div', { class: 'grid-overview' });
+      const grid = h('div', { class: 'grid-overview size-' + (['s', 'm', 'l'].includes(this.size) ? this.size : 'm') });
       for (const s of State.servers) grid.append(this.buildCard(s));
       this.content.replaceChildren(grid);
     }

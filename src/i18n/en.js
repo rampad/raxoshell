@@ -2296,6 +2296,9 @@
     "La contraseña la pide y la puede recordar Remmina.": "The password is asked for (and can be remembered) by Remmina.",
     "Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el equipo. Guárdalo bien: sin Touch ID no hay otra forma de entrar.": "It will be asked when opening RaxoShell, when switching to this profile and after locking or suspending the computer. Keep it safe: without Touch ID there’s no other way in.",
     "Para abrir escritorios de Windows hace falta Remmina (por ejemplo: sudo apt install remmina remmina-plugin-rdp).": "Opening Windows desktops requires Remmina (for example: sudo apt install remmina remmina-plugin-rdp).",
+    "Tarjetas pequeñas: caben más servidores": "Small cards: more servers fit",
+    "Tarjetas medianas": "Medium cards",
+    "Tarjetas grandes: anillos y gráfica más grandes": "Large cards: bigger rings and chart",
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN;
   else root.EN = EN;
