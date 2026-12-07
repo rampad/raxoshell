@@ -1949,6 +1949,10 @@ dialog.about-dialog:not([open]) { display: none; }
 .ab-heart svg { width: 26px; height: 26px; }
 .ab-own { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2); margin-bottom: 14px; }
 .ab-own p { margin: 6px 0 0; font-size: 12.5px; }
+.ab-own summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.ab-own summary::-webkit-details-marker { display: none; }
+.ab-own summary .spacer { flex: 1; }
+.ab-ownlic { white-space: pre-wrap; font-size: 11px; background: var(--bg-deep); padding: 10px; border-radius: 6px; margin: 10px 0 0; }
 .ab-licbar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .ab-licbar .section-title { margin: 0; flex-shrink: 0; }
 .ab-licbar input { flex: 1; }

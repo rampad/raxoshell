@@ -911,6 +911,7 @@ handle('app:about', () => {
   const read = (f, def) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')); } catch { return def; } };
   return {
     about: read('about.json', {}), licenses: read('renderer/licenses.json', []),
+    licenseText: (() => { try { return fs.readFileSync(path.join(__dirname, '..', '..', 'LICENSE'), 'utf8').trim(); } catch { return ''; } })(),
     version: require('../../package.json').version, electron: process.versions.electron, chrome: process.versions.chrome,
     node: process.versions.node, os: `${IS_MAC ? 'macOS' : IS_WIN ? 'Windows' : 'Linux'} ${os.release()} · ${process.arch}`, mas: !!process.mas,
   };

@@ -28,7 +28,8 @@
     "files": [
       "src/**/*",
       "node_modules/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "copyright": "Copyright © 2026 Benjamin (@rampad)",
     "directories": {
@@ -58,9 +59,12 @@
       "icon": "build/icon.png",
       "executableName": "RaxoShell",
       "files": [
+        "src/**/*",
+        "node_modules/**/*",
+        "package.json",
+        "LICENSE",
         "!node_modules/cpu-features/build/**",
-        "!node_modules/ssh2/lib/protocol/crypto/build/**",
-        "!scripts/**"
+        "!node_modules/ssh2/lib/protocol/crypto/build/**"
       ]
     },
     "nsis": {
@@ -72,7 +76,8 @@
       "shortcutName": "RaxoShell",
       "artifactName": "RaxoShell-Setup-${version}-${arch}.${ext}",
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "publish": null
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",
@@ -96,5 +101,6 @@
   "author": {
     "name": "Benjamin",
     "url": "https://github.com/rampad"
-  }
+  },
+  "license": "MIT"
 }

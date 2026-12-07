@@ -8,7 +8,7 @@
 
 Sin agentes: todo va por SSH con las herramientas que ya tiene el servidor. **No se instala nada en tus servidores.**
 
-macOS · Windows (x64 y ARM64) · Español / English
+macOS · Windows (x64 y ARM64) · Español / English · [Licencia MIT](LICENSE) · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/)
 
 <img src="docs/screenshots/overview.jpg" alt="Vista general de RaxoShell" width="900">
 
@@ -61,7 +61,7 @@ Descarga el instalador de [Releases](../../releases) cuando haya una versión pu
 | Windows x64 (Intel / AMD) | `RaxoShell-Setup-<versión>-x64.exe` |
 | Windows ARM64 (Snapdragon, Surface, Windows en Mac) | `RaxoShell-Setup-<versión>-arm64.exe` |
 
-> Las compilaciones locales no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*).
+> Las versiones no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*).
 
 **Requisitos de los servidores:** Linux con SSH (pensado para Ubuntu / Debian; probado en Ubuntu 24.04). Si una acción necesita privilegios y tu usuario no tiene `sudo` sin contraseña, RaxoShell la pide y la guarda solo en memoria.
 
@@ -110,7 +110,7 @@ RaxoShell es un proyecto independiente. Si te ahorra tiempo, puedes apoyarlo en 
 
 ## Créditos y licencias
 
-Creado por **[Benjamin (@rampad)](https://github.com/rampad)**. Copyright © 2026. Todos los derechos reservados.
+Creado por **[Benjamin (@rampad)](https://github.com/rampad)**. Software libre bajo la **[licencia MIT](LICENSE)**: úsalo, modifícalo y compártelo, también con fines comerciales.
 
 RaxoShell se apoya en [Electron](https://www.electronjs.org/), [xterm.js](https://xtermjs.org/), [ssh2](https://github.com/mscdex/ssh2), [noVNC](https://novnc.com/), [node-postgres](https://node-postgres.com/), [ioredis](https://github.com/redis/ioredis) e iconos de estilo [Lucide](https://lucide.dev/). La lista completa de componentes de código abierto, con sus licencias, está en la app (*Ajustes → Acerca de → Licencias*) y se genera con `npm run licenses`. Los créditos, colaboradores y sponsors se editan en [`src/about.json`](src/about.json).
 

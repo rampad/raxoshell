@@ -2201,7 +2201,6 @@
     "Ser sponsor en GitHub": "Sponsor on GitHub",
     "Todavía no hay sponsors. ¡Tu nombre puede ser el primero aquí!": "No sponsors yet. Your name could be the first one here!",
     "Licencia de RaxoShell": "RaxoShell license",
-    "RaxoShell es software propietario. {0}. Todos los derechos reservados.": "RaxoShell is proprietary software. {0}. All rights reserved.",
     "Incluye los componentes de código abierto de esta lista, cada uno bajo su propia licencia.": "It includes the open-source components in this list, each under its own license.",
     "Buscar un componente o licencia…": "Search a component or license…",
     "Licencia {0}. El texto completo está en el repositorio del proyecto.": "{0} license. The full text is in the project repository.",
@@ -2214,6 +2213,10 @@
     "Creado por {0}.": "Made by {0}.",
     "Y {0} componentes de código abierto más: mira la pestaña {1}.": "And {0} more open-source components: see the {1} tab.",
     "Creador y mantenedor": "Creator and maintainer",
+    "RaxoShell es software libre y de código abierto bajo la licencia {0}: puedes usarlo, modificarlo y compartirlo, también con fines comerciales.": "RaxoShell is free and open-source software under the {0} license: you can use, modify and share it, including for commercial purposes.",
+    "Licencia": "License",
+    "Sitio web": "Website",
+    "Código fuente": "Source code",
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN;
   else root.EN = EN;

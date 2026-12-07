@@ -1,11 +1,23 @@
 {
   "_comentario": "Datos de la ventana «Acerca de»: créditos, colaboradores y sponsors. Edita este archivo y recompila.",
-  "author": { "name": "Benjamin", "handle": "rampad", "url": "https://github.com/rampad" },
+  "author": {
+    "name": "Benjamin",
+    "handle": "rampad",
+    "url": "https://github.com/rampad"
+  },
   "copyright": "© 2026 Benjamin (@rampad)",
   "sponsorUrl": "https://github.com/sponsors/rampad",
   "sponsors": [],
   "contributors": [
-    { "name": "Benjamin", "handle": "rampad", "url": "https://github.com/rampad", "role": "Creador y mantenedor" }
+    {
+      "name": "Benjamin",
+      "handle": "rampad",
+      "url": "https://github.com/rampad",
+      "role": "Creador y mantenedor"
+    }
   ],
-  "thanks": []
+  "thanks": [],
+  "license": "MIT",
+  "repo": "https://github.com/rampad/raxoshell",
+  "web": "https://raxorin.com/raxoshell/"
 }

@@ -62,12 +62,15 @@ const AboutView = {
         row('Electron', d.electron),
         row('Chromium', d.chrome),
         row('Node.js', d.node),
-        row(_t('Sistema'), d.os)),
+        row(_t('Sistema'), d.os),
+        row(_t('Licencia'), a.license || 'MIT')),
       h('div', { class: 'ab-actions' },
         h('button', { type: 'button', class: 'btn small', onclick: () => {
           api.clip.write(`RaxoShell ${d.version} · Electron ${d.electron} · Chromium ${d.chrome} · Node ${d.node} · ${d.os}`);
           toast(_t('Información copiada'));
         } }, icon('copy'), _t('Copiar información')),
+        a.web ? link(a.web, h('span', { class: 'btn small' }, icon('external'), _t('Sitio web'))) : null,
+        a.repo ? link(a.repo, h('span', { class: 'btn small' }, icon('code'), _t('Código fuente'))) : null,
         a.sponsorUrl ? link(a.sponsorUrl, h('span', { class: 'btn small' }, icon('heart'), _t('Apoyar el proyecto'))) : null));
   },
 
@@ -108,10 +111,11 @@ const AboutView = {
   },
 
   licenses(d, a, { link }) {
-    const own = h('div', { class: 'ab-own' },
-      h('b', {}, _t('Licencia de RaxoShell')),
-      h('p', { class: 'muted' }, _t('RaxoShell es software propietario. {0}. Todos los derechos reservados.', (a.copyright || '').replace(/^©\s*/, 'Copyright © '))),
-      h('p', { class: 'muted' }, _t('Incluye los componentes de código abierto de esta lista, cada uno bajo su propia licencia.')));
+    const own = h('details', { class: 'ab-own' },
+      h('summary', {}, h('b', {}, _t('Licencia de RaxoShell')), h('span', { class: 'spacer' }), h('span', { class: 'chip muted ab-lic' }, a.license || 'MIT')),
+      h('p', { class: 'muted' }, _t('RaxoShell es software libre y de código abierto bajo la licencia {0}: puedes usarlo, modificarlo y compartirlo, también con fines comerciales.', a.license || 'MIT')),
+      h('p', { class: 'muted' }, _t('Incluye los componentes de código abierto de esta lista, cada uno bajo su propia licencia.')),
+      d.licenseText ? h('pre', { class: 'selectable ab-ownlic' }, d.licenseText) : null);
     const search = h('input', { type: 'search', placeholder: _t('Buscar un componente o licencia…') });
     const listEl = h('div', { class: 'ab-lics' });
     const render = () => {
