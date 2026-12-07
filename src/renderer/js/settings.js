@@ -281,9 +281,11 @@ const SettingsView = {
           row(_t('Avisos de CPU, memoria, disco, servicios y contenedores'), _t('Umbrales, notificaciones de macOS e historial de alertas.'),
             h('button', { class: 'btn', onclick: () => AlertSettings.open() }, icon('bell'), _t('Configurar alertas…')))),
 
+        info.mas ? null : Updates.settingsSection(section, row, s, save, info),
+
         section(_t('Datos y privacidad'),
           h('div', { class: 'set-row set-note' }, icon('lock'),
-            h('div', {}, _t('Tus servidores se guardan solo en este Mac. Las contraseñas, passphrases y claves importadas van cifradas con el Llavero de macOS. RaxoShell no envía datos a ningún sitio: solo se conecta a tus servidores.'))),
+            h('div', {}, _t('Tus servidores se guardan solo en este Mac. Las contraseñas, passphrases y claves importadas van cifradas con el Llavero de macOS. RaxoShell no envía tus datos a ningún sitio: solo se conecta a tus servidores y, si lo dejas activado, consulta en GitHub si hay una versión nueva.'))),
           row(_t('Copia de la configuración'), _t('Servidores, perfiles, llavero, comandos, túneles y ajustes en un archivo cifrado con contraseña. Para pasar RaxoShell a otro Mac.'),
             h('div', { class: 'set-inline' },
               h('button', { class: 'btn', onclick: () => Backup.importFlow() }, icon('upload'), _t('Importar…')),

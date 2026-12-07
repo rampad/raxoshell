@@ -27,6 +27,7 @@ const stats = require('./stats');
 const db = require('./db');
 const remote = require('./remote');
 const winhost = require('./winhost');
+const updater = require('./updater');
 // Servidores Windows: lo que en Linux hace remote.* aquí lo hace winhost.* (PowerShell)
 const onWin = async (id, win, unix) => ((await winhost.isWin(id)) ? win() : unix());
 const notOnWin = async (id) => { if (await winhost.isWin(id)) throw new Error(_t('Esta función es para servidores Linux; no está disponible en Windows')); };
@@ -49,6 +50,8 @@ const APP_DEFAULTS = {
   lockOnSleep: true, lockOnSwitch: false, lockOnMinimize: false, lockOnClose: false,
   appMode: 'full', // 'full' (monitoreo completo) | 'terminal' (solo terminales: sin sondeo de métricas ni alertas)
   shortcuts: {}, // atajos cambiados: { id: 'Shift+Meta+KeyL' } ('' = desactivado)
+  updateCheck: true, // avisar cuando haya una versión nueva (nunca se instala sola)
+  updateSkip: '', // versión que el usuario decidió omitir
 };
 // Personalización del widget de la barra de menús
 const TRAY_DEFAULTS = {
@@ -93,7 +96,7 @@ function cleanAppSettings(s) {
     termScrollback: pick(Number(s.termScrollback), [1000, 5000, 10000, 20000], APP_DEFAULTS.termScrollback),
     termCursorBlink: s.termCursorBlink !== false,
     termTheme: /^[a-z0-9]{1,30}$/.test(s.termTheme || '') ? s.termTheme : APP_DEFAULTS.termTheme,
-    termFontFamily: pick(s.termFontFamily, ['SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Fira Code', 'Courier New'], APP_DEFAULTS.termFontFamily),
+    termFontFamily: pick(s.termFontFamily, ['SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Fira Code', 'Courier New', 'Cascadia Mono', 'Consolas'], APP_DEFAULTS.termFontFamily),
     termCursorStyle: pick(s.termCursorStyle, ['block', 'bar', 'underline'], APP_DEFAULTS.termCursorStyle),
     termNewConnection: s.termNewConnection !== false,
     appMode: pick(s.appMode, ['full', 'terminal'], 'full'),
@@ -101,6 +104,8 @@ function cleanAppSettings(s) {
     lockOnSwitch: s.lockOnSwitch === true,
     lockOnMinimize: s.lockOnMinimize === true,
     lockOnClose: s.lockOnClose === true,
+    updateCheck: s.updateCheck !== false,
+    updateSkip: /^\d+\.\d+\.\d+$/.test(s.updateSkip || '') ? s.updateSkip : '',
     shortcuts: Object.fromEntries(Object.entries(s.shortcuts && typeof s.shortcuts === 'object' ? s.shortcuts : {})
       .filter(([k, v]) => /^[a-zA-Z]{1,30}$/.test(k) && typeof v === 'string' && /^((Ctrl|Alt|Shift|Meta)(\+|$))*([A-Za-z0-9]{1,20})?$/.test(v))
       .slice(0, 60)),
@@ -944,6 +949,48 @@ handle('app:about', () => {
     node: process.versions.node, os: `${IS_MAC ? 'macOS' : IS_WIN ? 'Windows' : 'Linux'} ${os.release()} · ${process.arch}`, mas: !!process.mas,
   };
 });
+// ---------- Actualizaciones de la app: solo se avisa; se instala cuando el usuario lo pide ----------
+const updateNotified = new Set(); // versiones ya avisadas con notificación en esta sesión
+async function checkAppUpdate({ manual = false } = {}) {
+  if (process.mas) return null; // la App Store se encarga
+  const info = await updater.check();
+  const skipped = !manual && info.latest === appSettings().updateSkip;
+  if (info.newer && !skipped) {
+    send('update:available', info);
+    // con la ventana cerrada (en la barra de menús / bandeja): una notificación, una vez por versión
+    if (!manual && !updateNotified.has(info.latest) && (!win || win.isDestroyed() || !win.isVisible())) {
+      updateNotified.add(info.latest);
+      try {
+        const { Notification } = require('electron');
+        if (Notification.isSupported()) {
+          const n = new Notification({ title: _t('RaxoShell {0} disponible', info.latest), body: _t('Abre RaxoShell para ver las novedades y actualizar cuando quieras.') });
+          n.on('click', () => openRoute({ view: 'overview' }));
+          n.show();
+        }
+      } catch { /* sin notificaciones */ }
+    }
+  }
+  return info;
+}
+setTimeout(() => { if (appSettings().updateCheck) checkAppUpdate().catch(() => {}); }, 20000);
+setInterval(() => { if (appSettings().updateCheck) checkAppUpdate().catch(() => {}); }, 12 * 3600000);
+handle('update:check', () => checkAppUpdate({ manual: true }));
+handle('update:last', () => updater.last());
+handle('update:install', async () => {
+  const info = updater.last() || await updater.check();
+  if (!info.newer) throw new Error(_t('Ya tienes la última versión'));
+  if (!info.canInstall) throw Object.assign(new Error(_t('Esta versión se instala a mano: descárgala desde la web')), { code: 'MANUAL', url: info.url });
+  let last = 0;
+  const file = await updater.download(info.asset, (done, total) => {
+    if (Date.now() - last < 200 && done !== total) return;
+    last = Date.now();
+    send('update:progress', { done, total });
+  });
+  send('update:progress', { done: info.asset.size, total: info.asset.size, installing: true });
+  await updater.install(file);
+  return true;
+});
+
 handle('app:settings', () => appSettings());
 // Aviso único tras migrar desde el nombre anterior.
 handle('app:migration', () => {

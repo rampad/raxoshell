@@ -190,6 +190,13 @@ contextBridge.exposeInMainWorld('api', {
     remove: (id) => call('keys:delete', id),
     install: (serverId, keyId) => call('keys:install', serverId, keyId),
   },
+  update: {
+    check: () => call('update:check'),
+    last: () => call('update:last'),
+    install: () => call('update:install'),
+    onAvailable: (fn) => on('update:available', fn),
+    onProgress: (fn) => on('update:progress', fn),
+  },
   app: {
     info: () => call('app:info'),
     about: () => call('app:about'),

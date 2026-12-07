@@ -54,6 +54,7 @@ const App = {
       if (route?.about) { if (!this.termWindow && !this.vncWindow) AboutView.open(); return; }
       this.go(route);
     });
+    Updates.init();
     api.alerts.onChange((data) => this.setAlerts(data));
     api.alerts.list().then((data) => this.setAlerts(data)).catch(() => {});
     document.getElementById('nav-overview').onclick = () => this.go({ view: 'overview' });
