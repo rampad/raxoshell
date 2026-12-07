@@ -33,7 +33,8 @@ function fromDir(dir) {
 }
 
 // Dependencias de producción (las que se empaquetan)
-const dirs = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], { cwd: root, encoding: 'utf8' })
+// (en Windows npm es npm.cmd y solo se puede lanzar con shell)
+const dirs = execFileSync('npm', ['ls', '--omit=dev', '--all', '--parseable'], { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' })
   .split('\n').map((l) => l.trim()).filter((l) => l && l !== root && l.startsWith(nm));
 const seen = new Map();
 for (const d of new Set(dirs)) {

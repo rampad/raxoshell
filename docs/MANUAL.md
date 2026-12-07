@@ -174,7 +174,13 @@ mantiene aunque reinicies la app. Guardar cambios en *Configurar* también lo vu
 RaxoShell consulta en GitHub si hay una versión nueva al abrirse y cada 12 horas (*Ajustes → Actualizaciones*, desactivable).
 Nunca se instala sola: aparece un aviso con «Novedades», «Actualizar ahora», «Más tarde» y «Omitir esta versión».
 Antes de instalar se comprueban el tamaño y la huella SHA-256 publicada por GitHub (y en Mac, que la app es RaxoShell con
-su firma intacta). Para publicar: `npm run release <versión> [notas.md]`.
+su firma intacta).
+
+**Publicar una versión:** `npm run release <versión> [notas.md]` sube el número de versión (las notas se guardan en
+`docs/releases/v<versión>.md`), crea la etiqueta y la sube. **GitHub Actions** (`.github/workflows/release.yml`) compila en
+máquinas reales —Mac Apple Silicon e Intel, Windows x64 y ARM64, Linux x86_64 y ARM64—, comprueba en cada sistema que la
+app arranca y abre su ventana sin errores (`scripts/ci/smoke.js`) y, si todo va bien, publica la versión. Se puede lanzar
+a mano desde *Actions* para compilar y probar sin publicar. `npm run release:local` hace todo desde este Mac.
 
 ## Copias de seguridad
 

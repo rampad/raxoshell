@@ -65,6 +65,7 @@ Descarga la **[última versión](https://github.com/rampad/raxoshell/releases/la
 | Sistema | Archivo |
 |---|---|
 | macOS (Apple Silicon) | `RaxoShell-<versión>-mac-arm64.zip` |
+| macOS (Intel) | `RaxoShell-<versión>-mac-x64.zip` |
 | Windows x64 (Intel / AMD) | `RaxoShell-Setup-<versión>-x64.exe` |
 | Windows ARM64 (Snapdragon, Surface, Windows en Mac) | `RaxoShell-Setup-<versión>-arm64.exe` |
 | Linux x86_64 | `RaxoShell-<versión>-x86_64.AppImage` |
@@ -90,7 +91,8 @@ npm run dist       # macOS: empaqueta, firma ad-hoc e instala en ~/Applications/
 npm run dist:win   # Windows: genera dist/RaxoShell-Setup-<versión>-{x64,arm64}.exe (desde el Mac)
 npm run dist:linux # Linux: genera dist/RaxoShell-<versión>-{x86_64,arm64}.AppImage (desde el Mac)
 npm run vendor     # recompila el visor VNC (noVNC) en src/renderer/vendor/novnc.js
-npm run release 0.3.0 notas.md   # publica una versión: compila Mac, Windows y Linux y la sube a GitHub Releases
+npm run release 0.3.0 notas.md   # publica una versión: GitHub Actions compila en Mac, Windows y Linux reales, prueba que arranca y la publica
+npm run release:local 0.3.0      # lo mismo, pero compilando todo en este Mac
 ```
 
 ### Estructura
