@@ -5,7 +5,7 @@
 > Antes se llamaba ShellDeck (y antes, Panel). Al abrir RaxoShell por primera vez se trasladan los servidores, el
 > llavero, el historial y los ajustes; macOS pide una vez permiso para leer la clave antigua del Llavero.
 
-App de escritorio para macOS para administrar tus servidores Ubuntu:
+App de escritorio para macOS, Windows y Linux para administrar tus servidores Linux (pensada para Ubuntu/Debian) y Windows:
 
 - **Vista general**: estado, CPU, RAM y disco de todos los servidores.
 - **Resumen** por servidor: CPU, memoria, swap, disco, carga, red (gráficas de 6 min), discos y procesos.
@@ -154,6 +154,27 @@ Diferencias con el Mac (todo lo demás es igual):
 - **Restaurar copias en el PC:** con el `tar.exe` de Windows 10/11. **Agente SSH:** el de OpenSSH de Windows si está activo.
 - Sin Touch ID (el PIN funciona igual). Credenciales cifradas con DPAPI de Windows (safeStorage).
 - Registro de errores del proceso principal: `%APPDATA%\RaxoShell\main.log` (con `RAXO_DEBUG=1`, también el arranque).
+
+## Linux
+
+`npm run dist:linux` genera `dist/RaxoShell-<versión>-{x86_64,arm64}.AppImage`: un solo archivo que funciona en casi
+cualquier distribución (`chmod +x` y abrir). Funciona como la versión de Windows: ventana sin marco con sus propios botones,
+atajos con Ctrl, bandeja del sistema y textos adaptados. Las credenciales se cifran con el llavero del sistema (libsecret).
+El Escritorio remoto de Windows se abre con **Remmina** (`sudo apt install remmina remmina-plugin-rdp`). Las
+actualizaciones sustituyen el AppImage (si se usa otra forma de instalación, se descargan a mano).
+
+## Desconectar un servidor
+
+En la cabecera de cada servidor (y en su tarjeta cuando falla) está **Desconectar**: cierra la conexión, sus túneles y
+bases de datos y deja de intentar conectar —sin reintentos, diagnóstico ni alertas— hasta que pulses **Conectar**. Se
+mantiene aunque reinicies la app. Guardar cambios en *Configurar* también lo vuelve a conectar.
+
+## Actualizaciones
+
+RaxoShell consulta en GitHub si hay una versión nueva al abrirse y cada 12 horas (*Ajustes → Actualizaciones*, desactivable).
+Nunca se instala sola: aparece un aviso con «Novedades», «Actualizar ahora», «Más tarde» y «Omitir esta versión».
+Antes de instalar se comprueban el tamaño y la huella SHA-256 publicada por GitHub (y en Mac, que la app es RaxoShell con
+su firma intacta). Para publicar: `npm run release <versión> [notas.md]`.
 
 ## Copias de seguridad
 

@@ -4,11 +4,15 @@
 
 # RaxoShell
 
-**Tus servidores Linux en una sola app de escritorio: monitorización, terminales, archivos, Docker, bases de datos y copias de seguridad.**
+**Tus servidores Linux y Windows en una sola app de escritorio: monitorización, terminales, archivos, Docker, bases de datos y copias de seguridad.**
 
 Sin agentes: todo va por SSH con las herramientas que ya tiene el servidor. **No se instala nada en tus servidores.**
 
-macOS · Windows · Linux · Español / English · [Licencia MIT](LICENSE) · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/)
+[![Última versión](https://img.shields.io/github/v/release/rampad/raxoshell?label=versi%C3%B3n)](https://github.com/rampad/raxoshell/releases/latest)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
+![macOS · Windows · Linux](https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-escritorio-555)
+
+**[⬇️ Descargar](https://github.com/rampad/raxoshell/releases/latest)** · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/) · Español / English
 
 <img src="docs/screenshots/overview.jpg" alt="Vista general de RaxoShell" width="900">
 
@@ -20,7 +24,8 @@ macOS · Windows · Linux · Español / English · [Licencia MIT](LICENSE) · [r
 
 - **Agentless de verdad.** Las métricas salen de `/proc`, `df` y `ps`; los archivos, de `find`, `stat` y `tar`; las copias, de `tar`, `gzip` y `pg_dump`. Nada que instalar, nada que mantener en el servidor.
 - **Todo en un sitio.** Lo que normalmente reparte entre Termius, un panel web, un cliente SQL, Portainer y scripts de backup.
-- **Tus datos no salen de tu equipo.** Contraseñas y claves cifradas con el almacén seguro del sistema (Llavero de macOS / DPAPI de Windows). Sin cuentas ni nube.
+- **Tus datos no salen de tu equipo.** Contraseñas y claves cifradas con el almacén seguro del sistema (Llavero de macOS, DPAPI de Windows o el llavero de Linux). Sin cuentas ni nube.
+- **Linux y Windows.** Se conecta a servidores Linux y a Windows con OpenSSH; la app funciona en macOS, Windows y Linux.
 - **Postgres y Redis por túnel SSH.** Los puertos 5432 / 6379 no tienen que estar abiertos.
 
 ## Funciones
@@ -34,9 +39,10 @@ macOS · Windows · Linux · Español / English · [Licencia MIT](LICENSE) · [r
 | ⚙️ **Sistema** | Servicios systemd, procesos (árbol, señales), tareas programadas (cron y timers), usuarios y grupos, sudo y claves SSH, revisión de seguridad. |
 | 🗄️ **Bases de datos** | Postgres (explorador de tablas, editor SQL, edición de filas) y Redis (claves por tipo, consola). |
 | 💾 **Copias de seguridad** | Imagen completa del servidor, carpetas, bases de datos (también en contenedores) o volúmenes Docker → al ordenador, a S3 o a otro servidor. Cifradas en tu equipo (AES-256-GCM), incrementales, programadas, con retención y restauración (archivos, bases de datos o la imagen entera en otro servidor). |
-| 🪟 **Servidores Windows** | Windows 10/11 y Windows Server con OpenSSH: terminal (PowerShell), métricas, archivos por SFTP, procesos y servicios de Windows. |
+| 🪟 **Servidores Windows** | Windows 10/11 y Windows Server con OpenSSH: terminal (PowerShell), métricas, archivos por SFTP, procesos y servicios de Windows, y su Escritorio remoto (RDP) por el túnel SSH. |
 | 🔗 **Red** | Túneles SSH con reconexión, servidor de salto (ProxyJump), importar desde `~/.ssh/config`. |
-| 🪟 **Escritorio remoto** | Visor VNC integrado (directo o a través de un servidor) y escritorios Windows por RDP con túnel automático. |
+| 🖼️ **Escritorio remoto** | Visor VNC integrado (directo o a través de un servidor) y escritorios Windows por RDP con túnel automático (Windows App en Mac, el cliente de Windows o Remmina en Linux). |
+| 🔌 **Conexiones** | Reconexión automática, diagnóstico de caídas y botón *Desconectar* para dejar un servidor en pausa sin reintentos. |
 | ⚡ **Comandos** | Fragmentos guardados y ejecución en varios servidores a la vez. |
 | 👤 **Perfiles** | Grupos de servidores separados (trabajo, clientes…), PIN opcional, Touch ID en Mac, bloqueo automático. |
 | 🔑 **Llavero SSH** | Generar, importar e instalar claves (como `ssh-copy-id`), compartidas o por perfil. |
@@ -54,17 +60,22 @@ macOS · Windows · Linux · Español / English · [Licencia MIT](LICENSE) · [r
 
 ## Instalación
 
-Descarga el instalador de [Releases](../../releases) cuando haya una versión publicada, o compílalo tú (ver [Desarrollo](#desarrollo)).
+Descarga la **[última versión](https://github.com/rampad/raxoshell/releases/latest)** (también en [raxorin.com/raxoshell](https://raxorin.com/raxoshell/), que recomienda la de tu equipo) o compílala tú (ver [Desarrollo](#desarrollo)).
 
 | Sistema | Archivo |
 |---|---|
-| macOS (Apple Silicon) | `RaxoShell.app` |
+| macOS (Apple Silicon) | `RaxoShell-<versión>-mac-arm64.zip` |
 | Windows x64 (Intel / AMD) | `RaxoShell-Setup-<versión>-x64.exe` |
 | Windows ARM64 (Snapdragon, Surface, Windows en Mac) | `RaxoShell-Setup-<versión>-arm64.exe` |
 | Linux x86_64 | `RaxoShell-<versión>-x86_64.AppImage` |
 | Linux ARM64 | `RaxoShell-<versión>-arm64.AppImage` |
 
-> Las versiones no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*); en Linux, da permiso de ejecución al AppImage (`chmod +x RaxoShell-*.AppImage`).
+> Las versiones aún no están firmadas con un certificado de pago, así que la primera vez:
+> - **macOS:** descomprime y mueve RaxoShell a *Aplicaciones*. Si dice que no puede verificarla: *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*.
+> - **Windows:** SmartScreen avisa de «editor desconocido»: *Más información → Ejecutar de todas formas*. Se instala sin permisos de administrador.
+> - **Linux:** `chmod +x RaxoShell-*.AppImage` y ábrelo.
+>
+> Después, RaxoShell avisa de las versiones nuevas y se actualiza cuando tú lo decides.
 
 **Requisitos de los servidores:** Linux con SSH (pensado para Ubuntu / Debian; probado en Ubuntu 24.04) o Windows con OpenSSH Server (probado en Windows 11). Si una acción necesita privilegios y tu usuario no tiene `sudo` sin contraseña, RaxoShell la pide y la guarda solo en memoria.
 
@@ -79,7 +90,7 @@ npm run dist       # macOS: empaqueta, firma ad-hoc e instala en ~/Applications/
 npm run dist:win   # Windows: genera dist/RaxoShell-Setup-<versión>-{x64,arm64}.exe (desde el Mac)
 npm run dist:linux # Linux: genera dist/RaxoShell-<versión>-{x86_64,arm64}.AppImage (desde el Mac)
 npm run vendor     # recompila el visor VNC (noVNC) en src/renderer/vendor/novnc.js
-npm run release 0.2.0   # publica una versión: compila Mac y Windows y la sube a GitHub Releases
+npm run release 0.3.0 notas.md   # publica una versión: compila Mac, Windows y Linux y la sube a GitHub Releases
 ```
 
 ### Estructura
@@ -88,7 +99,10 @@ npm run release 0.2.0   # publica una versión: compila Mac y Windows y la sube 
 src/
   main/            proceso principal (Node)
     ssh.js         conexiones SSH, salto (ProxyJump), huellas
-    remote.js      lo que se ejecuta en los servidores (métricas, Docker, usuarios, cron…)
+    remote.js      lo que se ejecuta en los servidores Linux (métricas, Docker, usuarios, cron…)
+    winhost.js     servidores Windows: detección, métricas, procesos y servicios con PowerShell
+    winfiles.js    archivos de servidores Windows por SFTP
+    updater.js     aviso de versiones nuevas e instalación a petición del usuario
     store.js       configuración y secretos cifrados (safeStorage)
     backups/       motor de copias: tar incremental, cifrado, S3 (SigV4), restauración
     main.js        ventanas, IPC, programador, bandeja / barra de menús
@@ -100,18 +114,18 @@ docs/              manual completo, API de comentarios, capturas
 
 ### Traducciones
 
-Los textos se escriben en español con `_t('Texto', ...args)`; la traducción inglesa va en `src/i18n/en.js`. En Windows, los textos pensados para Mac («Mac», ⌘, Finder…) se adaptan solos.
+Los textos se escriben en español con `_t('Texto', ...args)`; la traducción inglesa va en `src/i18n/en.js`. En Windows y Linux, los textos pensados para Mac («Mac», ⌘, Finder…) se adaptan solos.
 
 ## Actualizaciones
 
 RaxoShell avisa cuando hay una versión nueva (lo consulta en GitHub al abrirse y cada 12 horas; se puede desactivar en
 Ajustes). **Nunca se instala sola:** el usuario elige «Actualizar ahora», «Más tarde» u «Omitir esta versión». En Windows
-se ejecuta el instalador en silencio; en macOS se sustituye la app. Antes de instalar se comprueban el tamaño, la huella
+se ejecuta el instalador en silencio; en macOS se sustituye la app; en Linux, el AppImage. Antes de instalar se comprueban el tamaño, la huella
 SHA-256 que publica GitHub y, en Mac, el identificador y la firma de la app.
 
 ## Seguridad y privacidad
 
-- Credenciales cifradas con `safeStorage` (Llavero de macOS / DPAPI de Windows); nunca en texto plano.
+- Credenciales cifradas con `safeStorage` (Llavero de macOS, DPAPI de Windows, llavero de Linux vía libsecret); nunca en texto plano.
 - La huella SSH de cada servidor se fija en la primera conexión: si cambia, RaxoShell no se conecta.
 - Las copias cifradas se cifran **en tu equipo** antes de subirlas: ni S3 ni el servidor de destino ven su contenido.
 - RaxoShell no envía tus datos a ningún sitio; solo consulta en GitHub si hay versiones nuevas (desactivable). Los comentarios / reportes de errores son opcionales y muestran lo que se envía antes de mandarlo.
@@ -128,4 +142,4 @@ RaxoShell se apoya en [Electron](https://www.electronjs.org/), [xterm.js](https:
 
 ## Documentación
 
-El [manual completo](docs/MANUAL.md) detalla cada función, los atajos de teclado, las diferencias de la versión de Windows y la compilación para la Mac App Store.
+El [manual completo](docs/MANUAL.md) detalla cada función, los atajos de teclado, los servidores Windows, las diferencias de las versiones de Windows y Linux y la compilación para la Mac App Store.
