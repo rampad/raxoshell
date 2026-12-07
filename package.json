@@ -12,7 +12,8 @@
     "postinstall": "node scripts/brand-dev-electron.js",
     "brand-dev": "node scripts/brand-dev-electron.js",
     "dist:win": "bash scripts/build-win.sh",
-    "licenses": "node scripts/gen-licenses.js"
+    "licenses": "node scripts/gen-licenses.js",
+    "release": "bash scripts/release.sh"
   },
   "build": {
     "appId": "local.raxoshell.app",

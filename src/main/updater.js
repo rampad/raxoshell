@@ -113,7 +113,7 @@ async function install(file) {
       if mv ${A} ${A}.old && mv ${q(newApp)} ${A}; then rm -rf ${A}.old; else rm -rf ${A}; mv ${A}.old ${A}; fi
       xattr -dr com.apple.quarantine ${A} 2>/dev/null
       rm -rf ${q(tmp)} ${q(path.dirname(file))}
-      open ${A}`;
+      open ${process.env.PANEL_DATA_DIR ? `--env PANEL_DATA_DIR=${q(process.env.PANEL_DATA_DIR)} ` : ''}${A}`;
     spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' }).unref();
     setTimeout(() => app.quit(), 300);
     return;

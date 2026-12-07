@@ -76,6 +76,7 @@ npm start          # abrir en modo desarrollo
 npm run dist       # macOS: empaqueta, firma ad-hoc e instala en ~/Applications/RaxoShell.app
 npm run dist:win   # Windows: genera dist/RaxoShell-Setup-<versión>-{x64,arm64}.exe (desde el Mac)
 npm run vendor     # recompila el visor VNC (noVNC) en src/renderer/vendor/novnc.js
+npm run release 0.2.0   # publica una versión: compila Mac y Windows y la sube a GitHub Releases
 ```
 
 ### Estructura
@@ -98,12 +99,19 @@ docs/              manual completo, API de comentarios, capturas
 
 Los textos se escriben en español con `_t('Texto', ...args)`; la traducción inglesa va en `src/i18n/en.js`. En Windows, los textos pensados para Mac («Mac», ⌘, Finder…) se adaptan solos.
 
+## Actualizaciones
+
+RaxoShell avisa cuando hay una versión nueva (lo consulta en GitHub al abrirse y cada 12 horas; se puede desactivar en
+Ajustes). **Nunca se instala sola:** el usuario elige «Actualizar ahora», «Más tarde» u «Omitir esta versión». En Windows
+se ejecuta el instalador en silencio; en macOS se sustituye la app. Antes de instalar se comprueban el tamaño, la huella
+SHA-256 que publica GitHub y, en Mac, el identificador y la firma de la app.
+
 ## Seguridad y privacidad
 
 - Credenciales cifradas con `safeStorage` (Llavero de macOS / DPAPI de Windows); nunca en texto plano.
 - La huella SSH de cada servidor se fija en la primera conexión: si cambia, RaxoShell no se conecta.
 - Las copias cifradas se cifran **en tu equipo** antes de subirlas: ni S3 ni el servidor de destino ven su contenido.
-- RaxoShell no envía datos a ningún sitio. Los comentarios / reportes de errores son opcionales y muestran lo que se envía antes de mandarlo.
+- RaxoShell no envía tus datos a ningún sitio; solo consulta en GitHub si hay versiones nuevas (desactivable). Los comentarios / reportes de errores son opcionales y muestran lo que se envía antes de mandarlo.
 
 ## Apoya el proyecto
 

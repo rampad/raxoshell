@@ -1976,11 +1976,12 @@ dialog.about-dialog:not([open]) { display: none; }
 .dot.paused { background: var(--text-3); box-shadow: none; }
 
 /* Aviso de versión nueva (abajo a la derecha) */
-.upd-card { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 360px; max-width: calc(100vw - 36px); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); display: flex; flex-direction: column; gap: 10px; }
+.upd-card { position: fixed; right: 18px; bottom: 18px; z-index: 50; width: 420px; max-width: calc(100vw - 36px); background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); display: flex; flex-direction: column; gap: 10px; }
 .upd-head { display: flex; align-items: center; gap: 12px; }
 .upd-head > div { flex: 1; min-width: 0; }
 .upd-head .faint { font-size: 12px; }
-.upd-actions { display: flex; align-items: center; gap: 4px; }
+.upd-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.upd-actions .btn { white-space: nowrap; }
 .upd-actions .spacer { flex: 1; }
 .upd-state:empty, .upd-card:not(.busy) .upd-bar { display: none; }
 .upd-state { font-size: 12px; }
