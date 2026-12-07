@@ -2247,6 +2247,17 @@
     "Dejar de intentar conectar": "Stop trying to connect",
     "Ese servidor ya no existe": "That server no longer exists",
     "Desconectado. Pulsa «Conectar» para volver a vigilar este servidor.": "Disconnected. Click “Connect” to monitor this server again.",
+    "El Escritorio remoto de Windows es para servidores Windows": "Windows Remote Desktop is for Windows servers",
+    "{0} es Windows Home, que no admite Escritorio remoto: hace falta Windows Pro, Enterprise o Server.": "{0} runs Windows Home, which doesn’t support Remote Desktop: Windows Pro, Enterprise or Server is required.",
+    "El Escritorio remoto está desactivado en {0}.": "Remote Desktop is turned off on {0}.",
+    "El Escritorio remoto de {0} no responde ({1}).": "Remote Desktop on {0} isn’t responding ({1}).",
+    "Hace falta un usuario administrador de Windows para activarlo": "A Windows administrator account is needed to turn it on",
+    "No se pudo activar": "Couldn’t turn it on",
+    "Abriendo el escritorio de {0}…": "Opening the desktop of {0}…",
+    "Abierto en {0} · por el túnel SSH (deja RaxoShell abierta mientras lo usas)": "Opened in {0} · through the SSH tunnel (keep RaxoShell open while you use it)",
+    "El Escritorio remoto está desactivado en {0}.\n\n¿Activarlo? Es lo mismo que Configuración → Sistema → Escritorio remoto en ese Windows. RaxoShell entra por el túnel SSH, así que no se abre ningún puerto a internet.": "Remote Desktop is turned off on {0}.\n\nTurn it on? It’s the same as Settings → System → Remote Desktop on that Windows. RaxoShell goes through the SSH tunnel, so no port is opened to the internet.",
+    "Escritorio remoto activado en {0}": "Remote Desktop turned on for {0}",
+    "Escritorio remoto de Windows (RDP) por el túnel SSH": "Windows Remote Desktop (RDP) through the SSH tunnel",
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN;
   else root.EN = EN;

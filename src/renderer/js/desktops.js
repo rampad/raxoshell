@@ -115,6 +115,30 @@ const DesktopsView = {
     }
   },
 
+  // Servidor Windows: su propio Escritorio remoto por el túnel SSH (si está desactivado, se ofrece activarlo)
+  async openServerRdp(id, retried = false) {
+    const name = server(id)?.name || '';
+    toast(_t('Abriendo el escritorio de {0}…', name));
+    try {
+      const r = await api.rdp.server(id);
+      toast(_t('Abierto en {0} · por el túnel SSH (deja RaxoShell abierta mientras lo usas)', r.app));
+    } catch (e) {
+      if (e.code === 'RDP_OFF' && !retried) {
+        if (!confirm(_t('El Escritorio remoto está desactivado en {0}.\n\n¿Activarlo? Es lo mismo que Configuración → Sistema → Escritorio remoto en ese Windows. RaxoShell entra por el túnel SSH, así que no se abre ningún puerto a internet.', name))) return;
+        try {
+          await api.rdp.enableOnServer(id);
+          toast(_t('Escritorio remoto activado en {0}', name));
+          return this.openServerRdp(id, true);
+        } catch (e2) { return toast(e2.message, true); }
+      }
+      if (e.code === 'NO_RDP_APP') {
+        if (confirm(_t('Para abrir escritorios de Windows hace falta la app gratuita «Windows App» de Microsoft (el cliente oficial de Escritorio remoto). ¿Abrir la App Store para instalarla?'))) api.rdp.getApp();
+        return;
+      }
+      toast(e.message, true);
+    }
+  },
+
   row(d) {
     const via = d.viaServerId && server(d.viaServerId);
     const rdp = d.protocol === 'rdp';

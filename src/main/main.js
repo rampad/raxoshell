@@ -1141,7 +1141,7 @@ async function probeVia(serverId, host, port) {
 handle('rdp:app', () => rdpApp());
 handle('rdp:getApp', () => eShell.openExternal('macappstore://apps.apple.com/app/id1295203466'));
 // target: { desktop } o { host, port, via, username, name }
-handle('rdp:open', async (target) => {
+async function openRdp(target) {
   let t = target || {};
   if (t.desktop) { const d = store.getDesktop(t.desktop); t = { ...d, via: d.viaServerId }; store.touchDesktop(d.id); }
   const host = String(t.host || '').trim();
@@ -1175,6 +1175,32 @@ handle('rdp:open', async (target) => {
   const r = await eShell.openPath(file);
   if (r) throw new Error(r);
   return { app: appName, address: addr, tunneled: !!t.via };
+}
+handle('rdp:open', openRdp);
+
+// Escritorio de un servidor Windows: su propio Escritorio remoto, por el túnel SSH (127.0.0.1:3389 visto desde
+// el servidor). No hace falta abrir el puerto 3389 a internet.
+const RDP_STATE_PS = "$ts = Get-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server'; " +
+  "[pscustomobject]@{ off = [int]$ts.fDenyTSConnections; edition = (Get-CimInstance Win32_OperatingSystem).Caption } | ConvertTo-Json -Compress";
+handle('rdp:server', async (id) => {
+  if (!(await winhost.isWin(id))) throw new Error(_t('El Escritorio remoto de Windows es para servidores Windows'));
+  const s = store.getServer(id);
+  const err = await probeVia(id, '127.0.0.1', 3389);
+  if (err) {
+    const st = winhost.json((await winhost.ps(id, RDP_STATE_PS, 30000).catch(() => ({ stdout: '' }))).stdout) || {};
+    if (/\bHome\b/i.test(st.edition || '')) throw Object.assign(new Error(_t('{0} es Windows Home, que no admite Escritorio remoto: hace falta Windows Pro, Enterprise o Server.', s.name)), { code: 'RDP_HOME' });
+    if (st.off === 1) throw Object.assign(new Error(_t('El Escritorio remoto está desactivado en {0}.', s.name)), { code: 'RDP_OFF' });
+    throw new Error(_t('El Escritorio remoto de {0} no responde ({1}).', s.name, err));
+  }
+  return openRdp({ host: '127.0.0.1', port: 3389, via: id, username: s.ssh.username, name: s.name });
+});
+// Activar el Escritorio remoto en un servidor Windows (lo mismo que Configuración → Sistema → Escritorio remoto).
+// No se toca el firewall: RaxoShell entra por el túnel SSH, así que el puerto 3389 sigue cerrado hacia fuera.
+handle('rdp:enableOnServer', async (id) => {
+  if (!(await winhost.isWin(id))) throw new Error(_t('El Escritorio remoto de Windows es para servidores Windows'));
+  const r = await winhost.ps(id, "Set-ItemProperty 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server' -Name fDenyTSConnections -Value 0; " +
+    "Start-Service TermService -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2; 'OK'", 60000);
+  if (!/OK/.test(r.stdout)) throw new Error(/denied|denegado|privilege|privilegio/i.test(r.stderr) ? _t('Hace falta un usuario administrador de Windows para activarlo') : (r.stderr.trim().split('\n').pop() || _t('No se pudo activar')));
 });
 handle('desktops:list', () => store.listDesktops());
 handle('desktops:get', (id) => store.getDesktop(id));

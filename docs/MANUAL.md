@@ -129,6 +129,9 @@ no se instala nada.
   de seguridad. En un servidor Windows esas pestañas no aparecen.
 - La «carga media» no existe en Windows: el Resumen muestra los núcleos. Un servicio cuenta como «con fallos» si es de
   inicio automático (no retrasado), está parado y salió con un código de error.
+- **Escritorio:** en un servidor Windows abre su propio Escritorio remoto (RDP) por el túnel SSH, con Windows App en el
+  Mac o Conexión a Escritorio remoto en Windows; el puerto 3389 no tiene que estar abierto a internet. Si está
+  desactivado, RaxoShell ofrece activarlo (Windows Pro, Enterprise o Server; Windows Home no lo admite).
 - Por seguridad no se borran `C:\`, `C:\Windows` (ni nada dentro), `Program Files`, `ProgramData` ni las carpetas de usuario.
 
 ## Windows

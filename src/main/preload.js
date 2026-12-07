@@ -245,6 +245,8 @@ contextBridge.exposeInMainWorld('api', {
     app: () => call('rdp:app'),
     getApp: () => call('rdp:getApp'),
     open: (target) => call('rdp:open', target),
+    server: (id) => call('rdp:server', id),
+    enableOnServer: (id) => call('rdp:enableOnServer', id),
   },
   desktops: {
     list: () => call('desktops:list'),

@@ -328,7 +328,9 @@ const App = {
           } }, icon('refresh'), _t('Reconectar')),
         status.state === 'paused' ? null
           : h('button', { class: 'btn', title: _t('Cerrar la conexión y dejar de intentar conectar hasta que pulses «Conectar»'), onclick: () => ServerPower.disconnect(s.id) }, icon('pause'), _t('Desconectar')),
-        h('button', { class: 'btn', title: _t('Escritorio remoto (VNC) en una ventana aparte'), onclick: () => api.win.openVnc(s.id) }, icon('layout4'), _t('Escritorio')),
+        isWinServer(s.id)
+          ? h('button', { class: 'btn', title: _t('Escritorio remoto de Windows (RDP) por el túnel SSH'), onclick: () => DesktopsView.openServerRdp(s.id) }, icon('layout4'), _t('Escritorio'))
+          : h('button', { class: 'btn', title: _t('Escritorio remoto (VNC) en una ventana aparte'), onclick: () => api.win.openVnc(s.id) }, icon('layout4'), _t('Escritorio')),
         h('button', { class: 'btn', onclick: () => ServerForm.open(s) }, icon('settings'), _t('Configurar'))),
       h('div', { class: 'tabs' },
         isWinServer(s.id) ? h('span', { class: 'chip muted win-chip', title: _t('Servidor Windows: Seguridad y Docker son solo para Linux') }, 'Windows') : null,
