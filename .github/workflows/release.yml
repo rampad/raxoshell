@@ -45,8 +45,8 @@ jobs:
         run: |
           for A in out/mac-arm64/RaxoShell.app out/mac/RaxoShell.app; do
             xattr -cr "$A"
-            for f in "$A"/Contents/Frameworks/*.framework "$A"/Contents/Frameworks/*.app; do codesign --force --sign - "$f"; done
-            codesign --force --sign - "$A"
+            # --deep: también los ejecutables internos (en la versión Intel de Electron algunos vienen sin firmar)
+            codesign --force --deep --sign - "$A"
             codesign --verify --deep --strict "$A"
           done
       - name: Prueba de arranque (Apple Silicon)
