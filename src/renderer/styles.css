@@ -1899,18 +1899,20 @@ dialog.bk-hist { width: 640px; }
    La ventana no tiene marco: Windows dibuja minimizar / maximizar / cerrar arriba a la derecha (titleBarOverlay, 32 px)
    y la franja superior hace de barra de título (arrastrar, doble clic para maximizar). */
 :root.os-win { --mono: 'Cascadia Mono', Consolas, monospace; }
+:root.os-linux { --mono: 'DejaVu Sans Mono', 'Ubuntu Mono', 'Liberation Mono', monospace; }
+.os-linux body { font-family: system-ui, 'Ubuntu', 'Cantarell', 'Noto Sans', sans-serif; }
 .os-win body { font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; }
-.os-win .drag { height: 32px; }
-.os-win #main > .drag.top { position: static; height: 32px; }
-.os-win body.term-window #main > .drag.top { height: 32px; }
-.os-win body.term-window .header { padding-left: 24px; }
-.os-win .vnc-bar { padding-left: 12px; padding-right: 150px; min-height: 32px; }
+.os-frameless .drag { height: 32px; }
+.os-frameless #main > .drag.top { position: static; height: 32px; }
+.os-frameless body.term-window #main > .drag.top { height: 32px; }
+.os-frameless body.term-window .header { padding-left: 24px; }
+.os-frameless .vnc-bar { padding-left: 12px; padding-right: 150px; min-height: 32px; }
 /* barras de desplazamiento finas como las de macOS (las clásicas de Windows desentonan en modo oscuro) */
-.os-win ::-webkit-scrollbar { width: 10px; height: 10px; }
-.os-win ::-webkit-scrollbar-track { background: transparent; }
-.os-win ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 22%, transparent); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
-.os-win ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 35%, transparent); }
-.os-win ::-webkit-scrollbar-corner { background: transparent; }
+.os-frameless ::-webkit-scrollbar { width: 10px; height: 10px; }
+.os-frameless ::-webkit-scrollbar-track { background: transparent; }
+.os-frameless ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text) 22%, transparent); border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+.os-frameless ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.os-frameless ::-webkit-scrollbar-corner { background: transparent; }
 
 /* ---------- Acerca de (créditos, sponsors, licencias) ---------- */
 .set-about .spacer { flex: 1; }

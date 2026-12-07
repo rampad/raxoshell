@@ -2293,6 +2293,9 @@
     "El archivo descargado no contiene la app": "The downloaded file doesn’t contain the app",
     "El archivo descargado no es RaxoShell: no se instala": "The downloaded file isn’t RaxoShell: it won’t be installed",
     "En este sistema, descarga la versión nueva desde la web": "On this system, download the new version from the website",
+    "La contraseña la pide y la puede recordar Remmina.": "The password is asked for (and can be remembered) by Remmina.",
+    "Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el equipo. Guárdalo bien: sin Touch ID no hay otra forma de entrar.": "It will be asked when opening RaxoShell, when switching to this profile and after locking or suspending the computer. Keep it safe: without Touch ID there’s no other way in.",
+    "Para abrir escritorios de Windows hace falta Remmina (por ejemplo: sudo apt install remmina remmina-plugin-rdp).": "Opening Windows desktops requires Remmina (for example: sudo apt install remmina remmina-plugin-rdp).",
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN;
   else root.EN = EN;

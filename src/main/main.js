@@ -96,7 +96,7 @@ function cleanAppSettings(s) {
     termScrollback: pick(Number(s.termScrollback), [1000, 5000, 10000, 20000], APP_DEFAULTS.termScrollback),
     termCursorBlink: s.termCursorBlink !== false,
     termTheme: /^[a-z0-9]{1,30}$/.test(s.termTheme || '') ? s.termTheme : APP_DEFAULTS.termTheme,
-    termFontFamily: pick(s.termFontFamily, ['SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Fira Code', 'Courier New', 'Cascadia Mono', 'Consolas'], APP_DEFAULTS.termFontFamily),
+    termFontFamily: pick(s.termFontFamily, ['SF Mono', 'Menlo', 'Monaco', 'JetBrains Mono', 'Fira Code', 'Courier New', 'Cascadia Mono', 'Consolas', 'DejaVu Sans Mono', 'Ubuntu Mono', 'Liberation Mono'], APP_DEFAULTS.termFontFamily),
     termCursorStyle: pick(s.termCursorStyle, ['block', 'bar', 'underline'], APP_DEFAULTS.termCursorStyle),
     termNewConnection: s.termNewConnection !== false,
     appMode: pick(s.appMode, ['full', 'terminal'], 'full'),
@@ -1160,7 +1160,15 @@ handle('clip:write', (text) => require('electron').clipboard.writeText(String(te
 // RaxoShell no habla RDP: crea (si hace falta) un túnel SSH al puerto 3389, escribe un archivo .rdp y lo abre con
 // Windows App (antes «Microsoft Remote Desktop»), que es el cliente RDP de referencia en Mac.
 const RDP_APPS = ['Windows App.app', 'Microsoft Remote Desktop.app'];
+// Linux: Remmina (abre archivos .rdp con -c)
+function remminaPath() {
+  for (const p of ['/usr/bin/remmina', '/usr/local/bin/remmina', '/snap/bin/remmina', '/var/lib/flatpak/exports/bin/org.remmina.Remmina', path.join(os.homedir(), '.local/share/flatpak/exports/bin/org.remmina.Remmina')]) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
 function rdpApp() {
+  if (process.platform === 'linux') return remminaPath() ? 'Remmina' : null;
   // Windows: su propio cliente (Conexión a Escritorio remoto, mstsc) abre los .rdp
   if (IS_WIN) return fs.existsSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'mstsc.exe')) ? _t('Conexión a Escritorio remoto') : null;
   for (const dir of ['/Applications', path.join(os.homedir().replace(/\/Library\/Containers\/[^/]+\/Data$/, ''), 'Applications')]) {
@@ -1186,7 +1194,7 @@ async function probeVia(serverId, host, port) {
   }));
 }
 handle('rdp:app', () => rdpApp());
-handle('rdp:getApp', () => eShell.openExternal('macappstore://apps.apple.com/app/id1295203466'));
+handle('rdp:getApp', () => eShell.openExternal(process.platform === 'linux' ? 'https://remmina.org/how-to-install-remmina/' : 'macappstore://apps.apple.com/app/id1295203466'));
 // target: { desktop } o { host, port, via, username, name }
 async function openRdp(target) {
   let t = target || {};
@@ -1195,7 +1203,7 @@ async function openRdp(target) {
   const port = Number(t.port) || 3389;
   if (!/^[\w.:-]+$/.test(host)) throw new Error(_t('Host no válido'));
   const appName = rdpApp();
-  if (!appName) throw Object.assign(new Error(_t('Para abrir escritorios de Windows hace falta la app gratuita «Windows App» de Microsoft.')), { code: 'NO_RDP_APP' });
+  if (!appName) throw Object.assign(new Error(process.platform === 'linux' ? _t('Para abrir escritorios de Windows hace falta Remmina (por ejemplo: sudo apt install remmina remmina-plugin-rdp).') : _t('Para abrir escritorios de Windows hace falta la app gratuita «Windows App» de Microsoft.')), { code: 'NO_RDP_APP' });
   // comprobar antes de abrir, para dar un error claro en vez de que Windows App se quede esperando
   const err = t.via ? await probeVia(t.via, host, port) : await probeDirect(host, port);
   if (err) {
@@ -1219,8 +1227,12 @@ async function openRdp(target) {
     'redirectclipboard:i:1', 'audiomode:i:0', 'autoreconnection enabled:i:1',
   ].filter(Boolean);
   fs.writeFileSync(file, lines.join('\r\n') + '\r\n', { mode: 0o600 });
-  const r = await eShell.openPath(file);
-  if (r) throw new Error(r);
+  if (process.platform === 'linux') {
+    require('child_process').spawn(remminaPath(), ['-c', file], { detached: true, stdio: 'ignore' }).unref();
+  } else {
+    const r = await eShell.openPath(file);
+    if (r) throw new Error(r);
+  }
   return { app: appName, address: addr, tunneled: !!t.via };
 }
 handle('rdp:open', openRdp);

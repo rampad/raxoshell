@@ -2,7 +2,7 @@
 # Publica una versión nueva de RaxoShell en GitHub:
 #   npm run release 0.2.0                 (las notas se generan a partir de los commits)
 #   npm run release 0.2.0 notas.md        (con tus propias notas)
-# Sube el número de versión, compila macOS (zip) y Windows (x64 y ARM64), crea la etiqueta v0.2.0 y la versión
+# Sube el número de versión, compila macOS (zip), Windows (x64 y ARM64) y Linux (AppImage x86_64 y ARM64), crea la etiqueta v0.2.0 y la versión
 # en GitHub con los archivos. Las apps instaladas lo verán en su próxima comprobación y el usuario decidirá si actualiza.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,7 +33,10 @@ ditto -c -k --sequesterRsrc --keepParent "$HOME/Library/Caches/raxoshell-build/m
 echo "== Windows"
 ./scripts/build-win.sh
 
-FILES=("dist/RaxoShell-$V-mac-arm64.zip" "dist/RaxoShell-Setup-$V-x64.exe" "dist/RaxoShell-Setup-$V-arm64.exe")
+echo "== Linux"
+./scripts/build-linux.sh
+
+FILES=("dist/RaxoShell-$V-mac-arm64.zip" "dist/RaxoShell-Setup-$V-x64.exe" "dist/RaxoShell-Setup-$V-arm64.exe" "dist/RaxoShell-$V-x86_64.AppImage" "dist/RaxoShell-$V-arm64.AppImage")
 for f in "${FILES[@]}"; do [ -f "$f" ] || { echo "Falta $f"; exit 1; }; done
 
 echo "== GitHub"

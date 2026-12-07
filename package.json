@@ -13,7 +13,8 @@
     "brand-dev": "node scripts/brand-dev-electron.js",
     "dist:win": "bash scripts/build-win.sh",
     "licenses": "node scripts/gen-licenses.js",
-    "release": "bash scripts/release.sh"
+    "release": "bash scripts/release.sh",
+    "dist:linux": "bash scripts/build-linux.sh"
   },
   "build": {
     "appId": "local.raxoshell.app",
@@ -78,7 +79,41 @@
       "artifactName": "RaxoShell-Setup-${version}-${arch}.${ext}",
       "deleteAppDataOnUninstall": false
     },
-    "publish": null
+    "publish": null,
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Development",
+      "executableName": "raxoshell",
+      "synopsis": "Gestión de servidores Linux por SSH",
+      "artifactName": "RaxoShell-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "RaxoShell",
+          "Comment": "Gestión de servidores por SSH",
+          "StartupWMClass": "RaxoShell"
+        }
+      },
+      "files": [
+        "src/**/*",
+        "node_modules/**/*",
+        "package.json",
+        "LICENSE",
+        "!node_modules/cpu-features/build/**",
+        "!node_modules/ssh2/lib/protocol/crypto/build/**"
+      ]
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    }
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",

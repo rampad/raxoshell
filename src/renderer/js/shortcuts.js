@@ -26,7 +26,7 @@ const SHORTCUT_DEFS = [
 ];
 
 // Combinaciones del sistema que no se pueden usar (macOS o Windows)
-const RESERVED = IS_WIN ? {
+const RESERVED = !IS_MAC ? {
   'Ctrl+KeyC': _t('Copiar'), 'Ctrl+KeyV': _t('Pegar'), 'Ctrl+KeyX': _t('Cortar'), 'Ctrl+KeyA': _t('Seleccionar todo'),
   'Ctrl+KeyZ': _t('Deshacer'), 'Ctrl+KeyY': _t('Rehacer'), 'Alt+F4': _t('Cerrar ventana'), 'Alt+Tab': _t('Cambiar de app'),
   'Ctrl+Comma': _t('Ajustes'), 'Ctrl+Shift+KeyC': _t('Copiar en la terminal'), 'Ctrl+Shift+KeyV': _t('Pegar en la terminal'),

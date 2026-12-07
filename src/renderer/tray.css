@@ -66,5 +66,5 @@ body.tray { background: color-mix(in srgb, var(--bg) 86%, transparent); display:
 .tw-prof.on { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--text) 10%, transparent); border-color: transparent; cursor: default; }
 
 /* Windows: sin vibrancy, fondo opaco y esquinas rectas */
-.os-win body.tray { background: var(--bg); border-radius: 0; }
-html.os-win:has(body.tray) { background: var(--bg); }
+.os-frameless body.tray { background: var(--bg); border-radius: 0; }
+html.os-frameless:has(body.tray) { background: var(--bg); }

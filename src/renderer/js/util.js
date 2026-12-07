@@ -3,7 +3,9 @@
 // Plataforma: en Windows la tecla principal de los atajos es Ctrl (en Mac, ⌘) y la ventana dibuja sus propios botones.
 const IS_WIN = /Windows/.test(navigator.userAgent);
 const IS_MAC = !IS_WIN && /Mac/.test(navigator.userAgent);
+const IS_LINUX = !IS_WIN && !IS_MAC;
 document.documentElement.classList.add(IS_WIN ? 'os-win' : IS_MAC ? 'os-mac' : 'os-linux');
+if (!IS_MAC) document.documentElement.classList.add('os-frameless'); // ventana sin marco (Windows y Linux)
 // ¿Está pulsada la tecla principal? (⌘ en Mac, Ctrl en Windows/Linux)
 const modKey = (e) => (IS_MAC ? e.metaKey : e.ctrlKey);
 // Servidores Windows (OpenSSH): State.platform[id] = 'windows' | 'linux' (se sabe al conectar)

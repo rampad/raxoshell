@@ -332,7 +332,7 @@ const Profiles = {
     } },
       h('div', { class: 'm-head' }, has ? _t('PIN de «{0}»', p.name) : _t('Proteger «{0}» con PIN', p.name)),
       h('div', { class: 'm-body pin-form' },
-        has ? null : h('p', { class: 'muted', style: { marginTop: 0 } }, (IS_WIN ? _t('Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el PC. Guárdalo bien: en Windows no hay Touch ID para entrar sin él.') : _t('Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el Mac. Si lo olvidas, solo podrás entrar con Touch ID.'))),
+        has ? null : h('p', { class: 'muted', style: { marginTop: 0 } }, (IS_LINUX ? _t('Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el equipo. Guárdalo bien: sin Touch ID no hay otra forma de entrar.') : IS_WIN ? _t('Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el PC. Guárdalo bien: en Windows no hay Touch ID para entrar sin él.') : _t('Se pedirá al abrir RaxoShell, al cambiar a este perfil y tras bloquear o suspender el Mac. Si lo olvidas, solo podrás entrar con Touch ID.'))),
         cur, n1, n2),
       h('div', { class: 'm-foot' }, err, h('span', { class: 'spacer' }),
         has ? h('button', { type: 'button', class: 'btn danger', onclick: () => run(null) }, _t('Quitar PIN')) : null,

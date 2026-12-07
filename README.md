@@ -8,7 +8,7 @@
 
 Sin agentes: todo va por SSH con las herramientas que ya tiene el servidor. **No se instala nada en tus servidores.**
 
-macOS · Windows (x64 y ARM64) · Español / English · [Licencia MIT](LICENSE) · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/)
+macOS · Windows · Linux · Español / English · [Licencia MIT](LICENSE) · [raxorin.com/raxoshell](https://raxorin.com/raxoshell/)
 
 <img src="docs/screenshots/overview.jpg" alt="Vista general de RaxoShell" width="900">
 
@@ -61,8 +61,10 @@ Descarga el instalador de [Releases](../../releases) cuando haya una versión pu
 | macOS (Apple Silicon) | `RaxoShell.app` |
 | Windows x64 (Intel / AMD) | `RaxoShell-Setup-<versión>-x64.exe` |
 | Windows ARM64 (Snapdragon, Surface, Windows en Mac) | `RaxoShell-Setup-<versión>-arm64.exe` |
+| Linux x86_64 | `RaxoShell-<versión>-x86_64.AppImage` |
+| Linux ARM64 | `RaxoShell-<versión>-arm64.AppImage` |
 
-> Las versiones no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*).
+> Las versiones no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*); en Linux, da permiso de ejecución al AppImage (`chmod +x RaxoShell-*.AppImage`).
 
 **Requisitos de los servidores:** Linux con SSH (pensado para Ubuntu / Debian; probado en Ubuntu 24.04) o Windows con OpenSSH Server (probado en Windows 11). Si una acción necesita privilegios y tu usuario no tiene `sudo` sin contraseña, RaxoShell la pide y la guarda solo en memoria.
 
@@ -75,6 +77,7 @@ npm install        # dependencias (y marca el Electron de desarrollo como «Raxo
 npm start          # abrir en modo desarrollo
 npm run dist       # macOS: empaqueta, firma ad-hoc e instala en ~/Applications/RaxoShell.app
 npm run dist:win   # Windows: genera dist/RaxoShell-Setup-<versión>-{x64,arm64}.exe (desde el Mac)
+npm run dist:linux # Linux: genera dist/RaxoShell-<versión>-{x86_64,arm64}.AppImage (desde el Mac)
 npm run vendor     # recompila el visor VNC (noVNC) en src/renderer/vendor/novnc.js
 npm run release 0.2.0   # publica una versión: compila Mac y Windows y la sube a GitHub Releases
 ```
@@ -91,7 +94,7 @@ src/
     main.js        ventanas, IPC, programador, bandeja / barra de menús
   renderer/        interfaz sin framework (HTML + CSS + JS), xterm.js y noVNC
   i18n/            traducciones (clave = texto en español; inglés en en.js)
-scripts/           compilación para macOS, Mac App Store y Windows
+scripts/           compilación para macOS, Mac App Store, Windows y Linux; publicación (release.sh)
 docs/              manual completo, API de comentarios, capturas
 ```
 

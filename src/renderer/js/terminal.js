@@ -41,7 +41,9 @@ const TERM_THEMES = {
     ['#24292f', '#cf222e', '#116329', '#4d2d00', '#0969da', '#8250df', '#1b7c83', '#6e7781'],
     ['#57606a', '#a40e26', '#1a7f37', '#633c01', '#218bff', '#a475f9', '#3192aa', '#8c959f']) },
 };
-const TERM_FONTS = IS_WIN ? [['Cascadia Mono', "'Cascadia Mono', Consolas, monospace"], ['Consolas', 'Consolas, monospace'],
+const TERM_FONTS = IS_LINUX ? [['DejaVu Sans Mono', "'DejaVu Sans Mono', monospace"], ['Ubuntu Mono', "'Ubuntu Mono', 'DejaVu Sans Mono', monospace"],
+  ['Liberation Mono', "'Liberation Mono', monospace"], ['JetBrains Mono', "'JetBrains Mono', 'DejaVu Sans Mono', monospace"], ['Fira Code', "'Fira Code', 'DejaVu Sans Mono', monospace"]]
+  : IS_WIN ? [['Cascadia Mono', "'Cascadia Mono', Consolas, monospace"], ['Consolas', 'Consolas, monospace'],
   ['JetBrains Mono', "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace"], ['Fira Code', "'Fira Code', 'Cascadia Mono', Consolas, monospace"],
   ['Courier New', "'Courier New', monospace"]] : [['SF Mono', "'SF Mono', Menlo, monospace"], ['Menlo', 'Menlo, monospace'], ['Monaco', 'Monaco, monospace'],
   ['JetBrains Mono', "'JetBrains Mono', 'SF Mono', Menlo, monospace"], ['Fira Code', "'Fira Code', 'SF Mono', Menlo, monospace"],

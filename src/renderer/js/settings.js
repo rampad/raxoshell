@@ -196,7 +196,7 @@ const SettingsView = {
     }));
     renderThemes();
     const fontSel = h('select', { onchange: () => { preview.style.fontFamily = termFont(fontSel.value); save({ termFontFamily: fontSel.value }); } },
-      ...TERM_FONTS.filter(([name]) => (IS_WIN ? ['Cascadia Mono', 'Consolas', 'Courier New'] : ['SF Mono', 'Menlo', 'Monaco', 'Courier New']).includes(name) || fontInstalled(name))
+      ...TERM_FONTS.filter(([name]) => (IS_LINUX ? ['DejaVu Sans Mono', 'Ubuntu Mono', 'Liberation Mono'] : IS_WIN ? ['Cascadia Mono', 'Consolas', 'Courier New'] : ['SF Mono', 'Menlo', 'Monaco', 'Courier New']).includes(name) || fontInstalled(name))
         .map(([name]) => h('option', { value: name, selected: (TERM_FONTS.some((f) => f[0] === s.termFontFamily) ? s.termFontFamily : TERM_FONTS[0][0]) === name }, name)));
 
     // Datos

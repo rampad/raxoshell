@@ -11,15 +11,20 @@
 
   // En Windows los textos escritos para Mac se adaptan al vuelo: ⌘ → Ctrl, «Mac» → «PC», Finder → Explorador…
   // (se aplica a la plantilla, nunca a los argumentos: el nombre de un servidor no cambia)
-  const IS_WIN = typeof process !== 'undefined' && process.platform
-    ? process.platform === 'win32'
-    : typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent);
+  const PLAT = typeof process !== 'undefined' && process.platform
+    ? process.platform
+    : typeof navigator === 'undefined' ? 'darwin' : /Windows/.test(navigator.userAgent) ? 'win32' : /Mac/.test(navigator.userAgent) ? 'darwin' : 'linux';
+  const IS_WIN = PLAT === 'win32';
+  const NOT_MAC = PLAT !== 'darwin'; // Windows y Linux: los textos escritos para Mac se adaptan
+  const OSN = IS_WIN ? 'Windows' : 'Linux';
   const GLYPH = { '⌃': 'Ctrl', '⌘': 'Ctrl', '⌥': 'Alt', '⇧': 'Shift' };
   const WIN_RULES = {
-    es: [[/(en|con) el Llavero de macOS/g, '$1 el almacén seguro de Windows'], [/\ben Finder\b/g, 'en el Explorador de archivos'],
-      [/barra de menús/g, 'bandeja del sistema'], [/\bmacOS\b/g, 'Windows'], [/\bMac\b/g, 'PC']],
-    en: [[/the macOS Keychain/g, 'Windows encrypted storage'], [/\bmacOS Keychain\b/g, 'Windows encrypted storage'], [/\bin Finder\b/g, 'in File Explorer'],
-      [/\bmenu bar\b/g, 'system tray'], [/\bmacOS\b/g, 'Windows'], [/\bMac\b/g, 'PC']],
+    es: [[/(en|con) el Llavero de macOS/g, IS_WIN ? '$1 el almacén seguro de Windows' : '$1 el almacén seguro del sistema'],
+      [/\ben Finder\b/g, IS_WIN ? 'en el Explorador de archivos' : 'en el gestor de archivos'],
+      [/barra de menús/g, 'bandeja del sistema'], [/\bmacOS\b/g, OSN], [/\bMac\b/g, IS_WIN ? 'PC' : 'equipo']],
+    en: [[/the macOS Keychain/g, IS_WIN ? 'Windows encrypted storage' : 'the system keyring'], [/\bmacOS Keychain\b/g, IS_WIN ? 'Windows encrypted storage' : 'system keyring'],
+      [/\bin Finder\b/g, IS_WIN ? 'in File Explorer' : 'in the file manager'],
+      [/\bmenu bar\b/g, 'system tray'], [/\bmacOS\b/g, OSN], [/\bMac\b/g, IS_WIN ? 'PC' : 'computer']],
   };
   const winCache = new Map();
   function forWin(s) {
@@ -39,7 +44,7 @@
   function t(s, ...args) {
     if (s === null || s === undefined) return s;
     let out = (I18N.lang !== 'es' && I18N.dict[s]) || s;
-    if (IS_WIN) out = forWin(out);
+    if (NOT_MAC) out = forWin(out);
     return args.length ? fmt(out, args) : out;
   }
 

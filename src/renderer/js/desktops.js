@@ -175,7 +175,7 @@ const DesktopsView = {
       h('div', { class: 'm-body' },
         h('label', { class: 'kd-row' }, h('span', {}, _t('Nombre')), f.name),
         f.el,
-        d.protocol === 'rdp' ? h('p', { class: 'hint', style: { margin: '4px 0 0' } }, (IS_WIN ? _t('La contraseña la pide y la puede recordar Conexión a Escritorio remoto, el cliente de Windows.') : _t('La contraseña de Windows la pide y la guarda Windows App (en el Llavero de macOS).')))
+        d.protocol === 'rdp' ? h('p', { class: 'hint', style: { margin: '4px 0 0' } }, (IS_LINUX ? _t('La contraseña la pide y la puede recordar Remmina.') : IS_WIN ? _t('La contraseña la pide y la puede recordar Conexión a Escritorio remoto, el cliente de Windows.') : _t('La contraseña de Windows la pide y la guarda Windows App (en el Llavero de macOS).')))
           : [h('label', { class: 'kd-row' }, h('span', {}, _t('Contraseña')), pw),
             d.password ? h('label', { class: 'prof-radio' }, forget, _t('Olvidar la contraseña guardada')) : null]),
       h('div', { class: 'm-foot' }, err, h('span', { class: 'spacer' }),

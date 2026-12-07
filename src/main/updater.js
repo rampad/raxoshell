@@ -30,7 +30,8 @@ function newer(a, b) {
 function assetFor(assets) {
   const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
   const re = process.platform === 'darwin' ? new RegExp(`mac-${arch}\\.zip$`)
-    : process.platform === 'win32' ? new RegExp(`-${arch}\\.exe$`) : null;
+    : process.platform === 'win32' ? new RegExp(`-${arch}\\.exe$`)
+      : process.platform === 'linux' ? new RegExp(`-${arch === 'arm64' ? 'arm64' : 'x86_64'}\\.AppImage$`) : null;
   return re ? (assets || []).find((a) => re.test(a.name)) || null : null;
 }
 
@@ -47,7 +48,8 @@ async function check() {
     published: rel.published_at || null,
     asset: a ? { name: a.name, url: a.browser_download_url, size: a.size, digest: a.digest || null } : null,
     // instalación con un clic: solo en la app instalada (no en desarrollo ni en la de la App Store)
-    canInstall: !!a && app.isPackaged && !process.mas && ['darwin', 'win32'].includes(process.platform),
+    // Linux: solo el AppImage se puede sustituir (si se instaló de otra forma, se descarga a mano)
+    canInstall: !!a && app.isPackaged && !process.mas && (['darwin', 'win32'].includes(process.platform) || (process.platform === 'linux' && !!process.env.APPIMAGE)),
   };
   return lastInfo;
 }
@@ -115,6 +117,19 @@ async function install(file) {
       rm -rf ${q(tmp)} ${q(path.dirname(file))}
       open ${process.env.PANEL_DATA_DIR ? `--env PANEL_DATA_DIR=${q(process.env.PANEL_DATA_DIR)} ` : ''}${A}`;
     spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 300);
+    return;
+  }
+  if (process.platform === 'linux' && process.env.APPIMAGE) {
+    // AppImage: se sustituye el archivo y se abre el nuevo
+    const target = process.env.APPIMAGE;
+    try { fs.accessSync(path.dirname(target), fs.constants.W_OK); }
+    catch { throw Object.assign(new Error(_t('RaxoShell no puede escribir en {0}. Descarga la versión nueva y sustitúyela a mano.', path.dirname(target))), { code: 'NO_WRITE' }); }
+    const tmp = target + '.new';
+    fs.copyFileSync(file, tmp);
+    fs.chmodSync(tmp, 0o755);
+    fs.renameSync(tmp, target);
+    spawn(target, [], { detached: true, stdio: 'ignore', env: { ...process.env, APPIMAGE: undefined, APPDIR: undefined } }).unref();
     setTimeout(() => app.quit(), 300);
     return;
   }
