@@ -171,7 +171,11 @@ async function read(id, file, sudo = false) {
   const buf = Buffer.concat(chunks);
   const nl = buf.indexOf(10);
   const [size, mtime] = buf.slice(0, nl).toString().split(' ').map(Number);
-  const data = buf.slice(nl + 1);
+  return classify(file, size, mtime, buf.slice(nl + 1));
+}
+
+// Texto, imagen, binario o demasiado grande (común a Linux y Windows)
+function classify(file, size, mtime, data) {
   const out = { path: file, size, mtime };
   const ext = path.extname(file).slice(1).toLowerCase();
   if (IMAGE[ext] && size <= MAX_READ) return { ...out, kind: 'image', dataUrl: `data:${IMAGE[ext]};base64,${data.toString('base64')}` };
@@ -413,4 +417,36 @@ function cancel(xid) {
   x.cancel();
 }
 
-module.exports = { events, list, exists, search, read, write, mkdir, touch, rename, remove, chmod, chown, download, upload, cancel, diskUsage, MAX_READ };
+// ---------- Servidores Windows: por SFTP (winfiles.js) ----------
+const winhost = require('./winhost');
+const win = require('./winfiles');
+const onWin = (unix, windows) => async (id, ...args) => ((await winhost.isWin(id)) ? windows(id, ...args) : unix(id, ...args));
+const winOnly = (msg) => async () => { throw new Error(msg); };
+
+const dlWin = async (id, remotePath, localPath, opts = {}) => {
+  const x = newXfer(id);
+  return runXfer(x, `↓ ${path.posix.basename(remotePath)}`, opts.isDir ? 0 : opts.size || 0, (onBytes) => win.download(id, remotePath, localPath, opts, x, throttle(onBytes)), true);
+};
+const upWin = async (id, localPath, destDir) => {
+  const x = newXfer(id);
+  const st = fs.statSync(localPath);
+  return runXfer(x, `↑ ${path.basename(localPath)}`, st.isDirectory() ? dirSize(localPath) : st.size, (onBytes) => win.upload(id, localPath, destDir, x, throttle(onBytes)));
+};
+
+module.exports = {
+  events, cancel, MAX_READ,
+  list: onWin(list, (id, dir) => win.list(id, dir)),
+  exists: onWin(exists, (id, paths) => win.existsMany(id, paths)),
+  search: onWin(search, (id, base, query) => win.search(id, base, query)),
+  read: onWin(read, (id, file) => win.read(id, file, false, { MAX_READ, classify })),
+  write: onWin(write, (id, file, text, opts) => win.write(id, file, text, opts)),
+  mkdir: onWin(mkdir, (id, p) => win.mkdir(id, p)),
+  touch: onWin(touch, (id, p) => win.touch(id, p)),
+  rename: onWin(rename, (id, from, to) => win.rename(id, from, to)),
+  remove: onWin(remove, (id, p) => win.remove(id, p)),
+  chmod: onWin(chmod, winOnly(_t('En Windows los permisos se cambian desde el propio Windows'))),
+  chown: onWin(chown, winOnly(_t('En Windows los permisos se cambian desde el propio Windows'))),
+  diskUsage: onWin(diskUsage, winOnly(_t('El uso de disco por carpetas es para servidores Linux'))),
+  download: onWin(download, dlWin),
+  upload: onWin(upload, upWin),
+};

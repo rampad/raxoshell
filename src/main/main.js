@@ -26,6 +26,10 @@ const ssh = require('./ssh');
 const stats = require('./stats');
 const db = require('./db');
 const remote = require('./remote');
+const winhost = require('./winhost');
+// Servidores Windows: lo que en Linux hace remote.* aquí lo hace winhost.* (PowerShell)
+const onWin = async (id, win, unix) => ((await winhost.isWin(id)) ? win() : unix());
+const notOnWin = async (id) => { if (await winhost.isWin(id)) throw new Error(_t('Esta función es para servidores Linux; no está disponible en Windows')); };
 const history = require('./history');
 const alerts = require('./alerts');
 const files = require('./files');
@@ -310,6 +314,7 @@ ssh.events.on('status', (id, state, message) => {
   if (state === 'error' || state === 'offline') message = markDown(id, state, message || _t('Conexión cerrada'));
   status.set(id, { state, message: message || '' });
   if (state !== 'online') stats.reset(id);
+  winhost.reset(id);
   if (state === 'error' || state === 'offline') {
     const p = polling.get(id) || {};
     p.nextTry = Date.now() + RETRY_MS;
@@ -347,7 +352,7 @@ function pollExtras(id) {
   if (!x.sBusy && now - x.sAt > 15000) {
     x.sBusy = true;
     x.sAt = now;
-    remote.summary(id)
+    (winhost.known(id) === 'windows' ? winhost.summary(id) : remote.summary(id))
       .then((s) => {
         if (extras.get(id) !== x) return; // ya no se vigila (cambio de perfil)
         x.summary = s;
@@ -360,7 +365,7 @@ function pollExtras(id) {
       .catch(() => {})
       .finally(() => { x.sBusy = false; });
   }
-  if (now - x.uAt > 30 * 60000) checkUpdates(id);
+  if (now - x.uAt > 30 * 60000 && winhost.known(id) !== 'windows') checkUpdates(id); // apt: solo Linux
 }
 
 async function pollOne(id) {
@@ -369,9 +374,10 @@ async function pollOne(id) {
   if (p.busy || Date.now() < p.nextTry) return;
   p.busy = true;
   try {
-    const r = await ssh.run(id, stats.COMMAND);
+    const win = await winhost.isWin(id);
+    const st = win ? await winhost.stats(id) : stats.parse(id, (await ssh.run(id, stats.COMMAND)).stdout);
     if (polling.get(id) !== p) return; // dejó de vigilarse mientras tanto (cambio de perfil)
-    const st = stats.parse(id, r.stdout);
+    if (!win) st.platform = 'linux';
     lastStats.set(id, st);
     // volvió tras una caída: ¿se reinició? (lleva encendido menos tiempo que el que estuvo caído)
     const di = downInfo.get(id);
@@ -440,6 +446,7 @@ handle('servers:save', async (server) => {
   await db.closeServer(id);
   ssh.disconnect(id);
   stats.reset(id);
+  winhost.reset(id);
   extras.delete(id);
   profilesChanged();
   // guardado en otro perfil: deja de vigilarse hasta que se cambie a ese perfil
@@ -549,6 +556,7 @@ async function stopServer(id) {
   await db.closeServer(id).catch(() => {});
   ssh.disconnect(id);
   stats.reset(id);
+  winhost.reset(id);
   extras.delete(id);
   alerts.removeServer(id);
   status.delete(id);
@@ -621,7 +629,9 @@ handle('servers:diagnose', async (id) => {
 });
 handle('servers:diag', (id) => diag.get(id) || null);
 handle('servers:forgetHostKey', (id) => store.forgetHostKey(id));
-handle('servers:checkUpdates', (id) => {
+handle('servers:platform', (id) => winhost.kind(id).catch(() => null));
+handle('servers:checkUpdates', async (id) => {
+  await notOnWin(id);
   if (!extras.has(id)) extras.set(id, { sAt: 0, uAt: 0 });
   return checkUpdates(id);
 });
@@ -1210,19 +1220,19 @@ handle('redis:command', (id, d, line) => db.redisCommand(id, d, line));
 
 handle('sudo:set', (id, pw) => remote.setSudo(id, pw));
 handle('sudo:clear', (id) => remote.clearSudo(id));
-handle('services:list', (id) => remote.services(id));
-handle('services:enabled', (id, force) => remote.serviceEnabled(id, force));
-handle('services:state', (id, unit) => remote.serviceState(id, unit));
+handle('services:list', (id) => onWin(id, () => winhost.services(id), () => remote.services(id)));
+handle('services:enabled', (id, force) => onWin(id, () => winhost.serviceEnabled(id), () => remote.serviceEnabled(id, force)));
+handle('services:state', (id, unit) => onWin(id, () => winhost.serviceState(id, unit), () => remote.serviceState(id, unit)));
 handle('docker:stats', (id) => remote.containerStats(id));
-handle('services:action', (id, unit, action) => remote.serviceAction(id, unit, action));
-handle('docker:list', (id) => remote.containers(id));
-handle('procs:list', (id) => remote.processes(id));
-handle('cron:list', (id) => remote.scheduled(id));
+handle('services:action', (id, unit, action) => onWin(id, () => winhost.serviceAction(id, unit, action), () => remote.serviceAction(id, unit, action)));
+handle('docker:list', async (id) => { await notOnWin(id); return remote.containers(id); });
+handle('procs:list', (id) => onWin(id, () => winhost.processes(id), () => remote.processes(id)));
+handle('cron:list', async (id) => { await notOnWin(id); return remote.scheduled(id); });
 handle('cron:save', (id, text, asRoot) => remote.saveCrontab(id, text, !!asRoot));
-handle('users:list', (id) => remote.usersInfo(id));
+handle('users:list', async (id) => { await notOnWin(id); return remote.usersInfo(id); });
 handle('users:action', (id, action, params) => remote.userAction(id, action, params));
-handle('security:check', (id, strict) => remote.security(id, { strict: !!strict }));
-handle('procs:signal', (id, pid, sig) => remote.signalProcess(id, pid, sig));
+handle('security:check', async (id, strict) => { await notOnWin(id); return remote.security(id, { strict: !!strict }); });
+handle('procs:signal', (id, pid, sig) => onWin(id, () => winhost.signalProcess(id, pid, sig), () => remote.signalProcess(id, pid, sig)));
 handle('docker:action', (id, cid, action) => remote.containerAction(id, cid, action));
 handle('docker:mode', (id) => remote.dockerMode(id));
 handle('docker:inspect', (id, cid) => remote.containerInspect(id, cid));

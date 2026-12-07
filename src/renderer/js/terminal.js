@@ -72,6 +72,16 @@ function parseGrid(v) {
 
 const shq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 // cd a una carpeta remota; «~» y «~/x» se dejan sin comillas para que el shell los expanda.
+// Línea para ir a una carpeta en la terminal del servidor (PowerShell si es Windows)
+function cdLine(id, dir, clear = false) {
+  if (isWinServer(id)) {
+    let target = '~';
+    if (dir && dir !== '~') target = dir.startsWith('~/') ? `(Join-Path ~ '${dir.slice(2).replace(/'/g, "''")}')` : `'${winPath(dir).replace(/'/g, "''")}'`;
+    return ` Set-Location ${target}${clear ? '; Clear-Host' : ''}\r`;
+  }
+  return ` ${cdCommand(dir)}${clear ? ' && clear' : ''}\r`;
+}
+
 function cdCommand(dir) {
   if (!dir || dir === '~') return 'cd';
   if (dir.startsWith('~/')) return `cd -- ~/${shq(dir.slice(2))}`;
@@ -190,13 +200,13 @@ const Terms = {
     v.cwd = cwd;
     v.onHide = onHide;
     if (v.root.parentNode !== root) root.replaceChildren(v.root);
-    if (dir || !this.list(v).length) this.newSession(id, 'dock', ` ${cdCommand(dir || cwd())} && clear\r`, v);
+    if (dir || !this.list(v).length) this.newSession(id, 'dock', cdLine(id, dir || cwd(), true), v);
     else this.render(v, true);
   },
 
   // Abre una terminal nueva ya situada en una carpeta, en la pestaña Terminal.
   openAt(id, dir) {
-    this.serverView(id).pendingCmd = ` ${cdCommand(dir)}\r`;
+    this.serverView(id).pendingCmd = cdLine(id, dir);
     App.go({ view: 'server', id, tab: 'terminal' });
   },
 
@@ -210,7 +220,7 @@ const Terms = {
 
   // Nueva sesión en una vista: mismo servidor que la sesión enfocada (en el hub, si no hay, pregunta).
   newIn(v, anchor) {
-    if (v.kind === 'dock') return this.newSession(v.serverId, 'dock', ` ${cdCommand(v.cwd?.())} && clear\r`, v);
+    if (v.kind === 'dock') return this.newSession(v.serverId, 'dock', cdLine(v.serverId, v.cwd?.(), true), v);
     if (v.kind === 'server') return this.newSession(v.serverId, 'tab', null, v);
     const cur = this.focused(v);
     if (cur && !anchor) return this.newSession(cur.serverId, 'tab', null, v);
@@ -624,7 +634,7 @@ const Terms = {
         h('button', { class: 'btn ghost small', title: _t('Hace cd en la terminal a la carpeta que estás viendo en el explorador'), onclick: () => {
           const s = this.focused(v);
           if (!s?.termId) return;
-          api.term.write(s.termId, ` ${cdCommand(v.cwd?.())}\r`);
+          api.term.write(s.termId, cdLine(v.serverId, v.cwd?.()));
           s.term.focus();
         } }, icon('folder'), _t('Ir a la carpeta actual')),
         h('button', { class: 'btn ghost small icon', title: _t('Ocultar el panel ({0}) · las sesiones siguen abiertas', Keys.label('filesTerminal') || '—'), onclick: () => v.onHide?.() }, icon('chevDown')));

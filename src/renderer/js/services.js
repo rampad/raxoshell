@@ -4,7 +4,7 @@ const ServicesView = {
 
   ctx(id) {
     if (this.ctxs[id]) return this.ctxs[id];
-    const c = { id, items: [], mode: 'running', log: null, loaded: false, busy: {}, section: lsGet('svc.section', 'services') };
+    const c = { id, items: [], mode: 'running', log: null, loaded: false, busy: {}, section: isWinServer(id) ? 'services' : lsGet('svc.section', 'services') };
     c.search = h('input', { type: 'text', class: 'search', placeholder: _t('Buscar servicio…'), oninput: () => this.render(id) });
     c.seg = h('div', { class: 'seg' });
     c.list = h('div', { class: 'ops-list' });
@@ -15,9 +15,9 @@ const ServicesView = {
     c.svcTools = h('div', { class: 'ops-tools' }, c.search, c.seg);
     c.root = h('div', { class: 'ops' },
       h('div', { class: 'ops-bar' },
-        c.secSeg, c.svcTools,
+        isWinServer(id) ? null : c.secSeg, c.svcTools,
         h('span', { class: 'spacer' }),
-        h('button', { class: 'btn', onclick: () => this.openLog(id, 'journal', null, _t('Journal del sistema')) }, icon('logs'), _t('Journal del sistema')),
+        isWinServer(id) ? null : h('button', { class: 'btn', onclick: () => this.openLog(id, 'journal', null, _t('Journal del sistema')) }, icon('logs'), _t('Journal del sistema')),
         h('button', { class: 'btn icon', title: _t('Actualizar'), onclick: () => this.load(id) }, icon('refresh'))),
       c.list,
       c.logSlot);
@@ -120,7 +120,7 @@ const ServicesView = {
       h('td', { class: 'faint' }, s.enabled || (c.enabled ? '' : h('span', { class: 'skeleton' }))),
       h('td', { class: 'muted ellipsis', title: s.description }, s.description),
       h('td', { class: 'actions' },
-        h('button', { class: 'btn small', onclick: () => this.openLog(id, 'service', s.unit, _t('Logs · {0}', name)) }, icon('logs'), 'Logs'),
+        isWinServer(id) ? null : h('button', { class: 'btn small', onclick: () => this.openLog(id, 'service', s.unit, _t('Logs · {0}', name)) }, icon('logs'), 'Logs'),
         act('restart', _t('Reiniciar'), 'refresh'),
         s.active === 'active' ? act('stop', _t('Detener'), 'stop', 'danger') : act('start', _t('Iniciar'), 'play')));
   },

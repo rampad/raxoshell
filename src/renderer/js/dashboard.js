@@ -185,10 +185,17 @@ const DashboardView = {
       e.disk.big.textContent = fmtPct(p);
       setBar(e.disk.bar, p);
       e.disk.s.textContent = _t('{0} libres de {1}', fmtBytes(d.avail), fmtBytes(d.size));
+      e.disk.el.querySelector('.k').textContent = d.mount === '/' ? _t('Disco (/)') : _t('Disco ({0})', d.mount);
     }
 
-    e.load.big.textContent = st.load.map((x) => x.toFixed(2)).join(' / ');
-    e.load.s.textContent = _t('{0}% de la capacidad', ((st.load[0] / st.cores) * 100).toFixed(0));
+    if (st.load) {
+      e.load.big.textContent = st.load.map((x) => x.toFixed(2)).join(' / ');
+      e.load.s.textContent = _t('{0}% de la capacidad', ((st.load[0] / st.cores) * 100).toFixed(0));
+    } else { // Windows no tiene «load average»: se muestran los núcleos
+      e.load.el.querySelector('.k').textContent = _t('Procesador');
+      e.load.big.textContent = tn(st.cores, '{0} núcleo', '{0} núcleos');
+      e.load.s.textContent = _t('Windows no mide la carga media');
+    }
 
     e.net.big.textContent = `↓ ${fmtRate(st.net.rxRate)}`;
     e.net.s.textContent = `↑ ${fmtRate(st.net.txRate)}`;

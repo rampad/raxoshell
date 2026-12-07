@@ -123,6 +123,7 @@ contextBridge.exposeInMainWorld('api', {
     reconnect: (id) => call('servers:reconnect', id),
     forgetHostKey: (id) => call('servers:forgetHostKey', id),
     checkUpdates: (id) => call('servers:checkUpdates', id),
+    platform: (id) => call('servers:platform', id),
     appInfo: () => call('app:info'),
     onStatus: (fn) => on('server:status', fn),
     onStats: (fn) => on('server:stats', fn),

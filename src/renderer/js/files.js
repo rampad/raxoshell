@@ -11,6 +11,19 @@ const FILE_FAVS = [
   ['/srv', '/srv', 'folder'],
   ['/tmp', '/tmp', 'folder'],
 ];
+// Servidores Windows (por SFTP): carpetas del usuario y unidades
+const FILE_FAVS_WIN = [
+  ['~', _t('Inicio'), 'home'],
+  ['~/Desktop', _t('Escritorio'), 'folder'],
+  ['~/Documents', _t('Documentos'), 'folder'],
+  ['~/Downloads', _t('Descargas'), 'folder'],
+  ['/', _t('Unidades'), 'disk'],
+  ['/C:/', 'C:\\', 'disk'],
+  ['/D:/', 'D:\\', 'disk'],
+  ['/C:/inetpub', 'inetpub (IIS)', 'folder'],
+  ['/C:/ProgramData', 'ProgramData', 'folder'],
+];
+const favsFor = (id) => (isWinServer(id) ? FILE_FAVS_WIN : FILE_FAVS);
 const MAX_ROWS_FILES = 3000;
 
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
@@ -146,12 +159,12 @@ const FilesView = {
     this.dropdown(btnNew, () => this.newItems(id));
     const btnMore = h('button', { class: 'btn icon', title: _t('Más opciones') }, icon('more'));
     this.dropdown(btnMore, () => this.moreItems(id));
-    c.root = h('div', { class: 'ops files' },
+    c.root = h('div', { class: 'ops files' + (isWinServer(id) ? ' files-win' : '') },
       h('div', { class: 'ops-bar files-bar' },
         h('div', { class: 'nav-btns' }, c.btnBack, c.btnFwd, c.btnUp),
         c.crumbs, c.btnStar,
-        c.filter, c.btnSudo, btnNew,
-        h('button', { class: 'btn icon', title: _t('Uso del disco de esta carpeta'), onclick: () => DiskUsage.open(id, c.cwd === '~' ? '~' : c.cwd) }, icon('pie')),
+        c.filter, isWinServer(id) ? null : c.btnSudo, btnNew,
+        isWinServer(id) ? null : h('button', { class: 'btn icon', title: _t('Uso del disco de esta carpeta'), onclick: () => DiskUsage.open(id, c.cwd === '~' ? '~' : c.cwd) }, icon('pie')),
         (c.btnTerm = h('button', { class: 'btn icon', title: _t('Terminal aquí abajo') + (Keys.get('filesTerminal') ? ` (${Keys.label('filesTerminal')})` : ''), onclick: () => this.toggleDock(id, !c.dockOpen) }, icon('terminal'))),
         h('button', { class: 'btn icon', title: _t('Actualizar'), onclick: () => this.load(id) }, icon('refresh')),
         btnMore),
@@ -434,7 +447,7 @@ const FilesView = {
     if (c.existing || c.checkingAccess) return;
     c.checkingAccess = true;
     try {
-      c.existing = new Set(await api.files.exists(id, FILE_FAVS.map(([p]) => p).filter((p) => p !== '~')));
+      c.existing = new Set(await api.files.exists(id, favsFor(id).map(([p]) => p).filter((p) => p !== '~')));
       this.renderSide(id);
     } catch { /* se muestran todos */ } finally {
       c.checkingAccess = false;
@@ -651,7 +664,7 @@ const FilesView = {
         extra),
       state[k] ? h('div', { class: 'sec-body' }, ...body) : null,
     ];
-    const favs = FILE_FAVS.filter(([p]) => p === '~' || !c.existing || c.existing.has(p));
+    const favs = favsFor(id).filter(([p]) => p === '~' || !c.existing || c.existing.has(p));
     const marks = this.bookmarks(id);
     const recents = this.recents(id);
     const inMarks = marks.includes(c.cwd);
@@ -951,10 +964,10 @@ const FilesView = {
       { header: _t('Vista') },
       { check: c.showHidden, label: _t('Mostrar archivos ocultos'), hint: Keys.label('filesHidden'), run: () => this.toggleHidden(id) },
       { check: !c.sideHidden, label: _t('Panel lateral'), run: () => this.toggleSide(id) },
-      { check: c.sudo, label: _t('Modo administrador (sudo)'), run: () => this.setSudo(id, !c.sudo) },
+      isWinServer(id) ? null : { check: c.sudo, label: _t('Modo administrador (sudo)'), run: () => this.setSudo(id, !c.sudo) },
       '-',
-      { icon: 'pie', label: _t('Uso del disco de esta carpeta…'), run: () => DiskUsage.open(id, c.cwd) },
-      { icon: 'pie', label: _t('Uso del disco de todo el servidor…'), run: () => DiskUsage.open(id, '/') },
+      isWinServer(id) ? null : { icon: 'pie', label: _t('Uso del disco de esta carpeta…'), run: () => DiskUsage.open(id, c.cwd) },
+      isWinServer(id) ? null : { icon: 'pie', label: _t('Uso del disco de todo el servidor…'), run: () => DiskUsage.open(id, '/') },
       { icon: 'search', label: _t('Buscar archivos…'), hint: Keys.label('filesSearch'), run: () => { if (c.sideHidden) this.toggleSide(id); c.searchIn.focus(); } },
       '-',
       { header: _t('Esta carpeta') },
@@ -998,7 +1011,7 @@ const FilesView = {
       { icon: 'download', label: _t('Descargar'), run: () => this.download(id, e) },
       '-',
       { icon: 'edit', label: _t('Renombrar…'), run: () => this.rename(id, e) },
-      { icon: 'lock', label: _t('Permisos y dueño…'), run: () => this.permissions(id, e) },
+      isWinServer(id) ? null : { icon: 'lock', label: _t('Permisos y dueño…'), run: () => this.permissions(id, e) },
       { icon: 'copy', label: _t('Copiar ruta'), run: () => this.copy(full) },
       { icon: 'copy', label: _t('Copiar nombre'), run: () => this.copy(e.name, _t('Nombre copiado')) },
       e.link ? { icon: 'arrowUp', label: _t('Ir al destino del enlace'), run: () => this.goToTarget(id, e) } : null,

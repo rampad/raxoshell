@@ -256,7 +256,12 @@ function settle(w) {
   job.resolve({ code, stdout, stderr });
 }
 
+// Servidores Windows: no hay `sh` para la shell persistente, cada comando va por su propio canal.
+const platforms = new Map(); // id -> 'windows' | 'unix'
+function setPlatform(id, k) { platforms.set(id, k); }
+
 async function run(id, command, timeoutMs = 15000) {
+  if (platforms.get(id) === 'windows') return exec(id, command, timeoutMs);
   try {
     return await runPooled(id, command, timeoutMs);
   } catch (err) {
@@ -414,5 +419,5 @@ function closeAll() {
 }
 
 module.exports = {
-  setGuard,
+  setGuard, setPlatform,
   SANDBOXED, events, connect, disconnect, exec, run, execStream, shell, shellSession, tunnel, closeAll, friendlyError };

@@ -6,6 +6,10 @@ const IS_MAC = !IS_WIN && /Mac/.test(navigator.userAgent);
 document.documentElement.classList.add(IS_WIN ? 'os-win' : IS_MAC ? 'os-mac' : 'os-linux');
 // ¿Está pulsada la tecla principal? (⌘ en Mac, Ctrl en Windows/Linux)
 const modKey = (e) => (IS_MAC ? e.metaKey : e.ctrlKey);
+// Servidores Windows (OpenSSH): State.platform[id] = 'windows' | 'linux' (se sabe al conectar)
+const isWinServer = (id) => State.platform?.[id] === 'windows';
+// Ruta SFTP de Windows (/C:/Users/ana) → ruta de Windows (C:\Users\ana)
+const winPath = (p) => String(p || '').replace(/^\/([A-Za-z]:)/, '$1').replace(/\//g, '\\') || '\\';
 
 // Tema claro/oscuro: el proceso principal fija la preferencia (Ajustes → Apariencia o macOS) y aquí llega
 // como prefers-color-scheme. Al cambiar se redibujan las gráficas (leen los colores al pintar).
@@ -240,6 +244,7 @@ const STATE_LABEL = { online: _t('En línea'), connecting: _t('Conectando…'), 
 
 // Estado global
 const State = {
+  platform: {}, // id -> 'windows' | 'linux'
   servers: [],
   status: {}, // id -> { state, message }
   stats: {}, // id -> última lectura

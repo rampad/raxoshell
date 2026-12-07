@@ -1964,3 +1964,9 @@ dialog.about-dialog:not([open]) { display: none; }
 .ab-licitem[open] summary { border-bottom: 1px solid var(--border); }
 .ab-lictext { padding: 10px; }
 .ab-lictext pre { white-space: pre-wrap; font-size: 11px; max-height: 260px; overflow: auto; margin: 0; background: var(--bg-deep); padding: 10px; border-radius: 6px; }
+
+/* Servidor Windows: etiqueta junto a las pestañas */
+.tabs .win-chip { align-self: center; margin-right: 8px; font-size: 11px; }
+
+/* Servidores Windows: sin columnas de permisos/dueño de Unix */
+.files-win .c-perm, .files-win .c-owner { display: none; }

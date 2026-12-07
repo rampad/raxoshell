@@ -313,7 +313,7 @@ const OverviewView = {
       h('td', {}, meter(memPct, fmtPct(memPct))),
       h('td', { title: d ? d.mount : '' }, d ? [meter((d.used / d.size) * 100, fmtPct((d.used / d.size) * 100)),
         h('div', { class: 'faint sub-mount' }, d.mount)] : '—'),
-      h('td', { class: 'num' }, st.load[0].toFixed(2)),
+      h('td', { class: 'num' }, st.load ? st.load[0].toFixed(2) : '—'),
       h('td', { class: 'faint nowrap net-cell' }, h('div', {}, `↓ ${fmtRate(st.net.rxRate)}`), h('div', {}, `↑ ${fmtRate(st.net.txRate)}`)),
       h('td', {}, ch.docker || h('span', { class: 'faint' }, '—')),
       h('td', {}, ch.services),

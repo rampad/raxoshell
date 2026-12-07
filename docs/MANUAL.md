@@ -115,6 +115,22 @@ Touch ID. Tras 5 fallos hay una espera creciente (de 30 s a 15 min). Del PIN sol
   un archivo `.raxoshell` cifrado (AES-256-GCM, clave derivada con scrypt de tu contraseña) e impórtalo en otro Mac.
   Importar añade sin borrar nada; los perfiles con el mismo nombre se unen y las claves no se duplican.
 
+## Servidores Windows
+
+RaxoShell también se conecta a Windows 10/11 y Windows Server con **OpenSSH Server** (Configuración → Sistema →
+Características opcionales → Servidor OpenSSH). Detecta el sistema al conectar y usa PowerShell, que ya trae Windows:
+no se instala nada.
+
+- **Funciona:** terminal (la consola por defecto de OpenSSH, normalmente PowerShell), métricas (CPU, memoria, archivo de
+  paginación, discos, red, procesos con más CPU), alertas, archivos por **SFTP** (unidades, Escritorio, Documentos, subir,
+  descargar, editar, renombrar, borrar), procesos (terminar / forzar cierre) y servicios de Windows (iniciar, detener,
+  reiniciar), túneles y Postgres/Redis por túnel.
+- **Solo en Linux:** Seguridad, Docker, tareas programadas, usuarios, uso de disco por carpetas, permisos Unix y copias
+  de seguridad. En un servidor Windows esas pestañas no aparecen.
+- La «carga media» no existe en Windows: el Resumen muestra los núcleos. Un servicio cuenta como «con fallos» si es de
+  inicio automático (no retrasado), está parado y salió con un código de error.
+- Por seguridad no se borran `C:\`, `C:\Windows` (ni nada dentro), `Program Files`, `ProgramData` ni las carpetas de usuario.
+
 ## Windows
 
 `npm run dist:win` (o `scripts/build-win.sh`) genera desde el Mac dos instaladores NSIS por usuario (sin necesidad de

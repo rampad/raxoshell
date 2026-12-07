@@ -41,7 +41,7 @@ const ProcessesView = {
     c.wrap = h('div', { class: 'proc-wrap', tabindex: 0, onkeydown: (e) => this.key(id, e) }, c.table);
     c.foot = h('div', { class: 'proc-foot' });
     c.root = h('div', { class: 'ops proc' },
-      h('div', { class: 'ops-bar' }, c.search, c.treeBtn, c.kBtn, h('span', { class: 'spacer' }), c.info, c.pauseBtn,
+      h('div', { class: 'ops-bar' }, c.search, c.treeBtn, isWinServer(id) ? null : c.kBtn, h('span', { class: 'spacer' }), c.info, c.pauseBtn,
         h('button', { class: 'btn icon', title: _t('Actualizar'), onclick: () => this.load(id) }, icon('refresh'))),
       c.wrap, c.foot);
     this.ctxs[id] = c;
@@ -147,8 +147,8 @@ const ProcessesView = {
       { header: `${p.name} · PID ${p.pid}` },
       { icon: 'x', label: _t('Terminar'), hint: 'TERM', run: () => this.signal(id, p, 'TERM') },
       { icon: 'zap', label: _t('Forzar cierre'), hint: 'KILL', danger: true, run: () => this.signal(id, p, 'KILL') },
-      { icon: 'refresh', label: _t('Recargar configuración'), hint: 'HUP', run: () => this.signal(id, p, 'HUP') },
-      p.stat[0] === 'T'
+      isWinServer(id) ? null : { icon: 'refresh', label: _t('Recargar configuración'), hint: 'HUP', run: () => this.signal(id, p, 'HUP') },
+      isWinServer(id) ? null : p.stat[0] === 'T'
         ? { icon: 'play', label: _t('Reanudar'), hint: 'CONT', run: () => this.signal(id, p, 'CONT') }
         : { icon: 'pause', label: _t('Pausar'), hint: 'STOP', run: () => this.signal(id, p, 'STOP') },
       '-',

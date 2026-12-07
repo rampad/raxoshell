@@ -11,6 +11,9 @@ const TABS = [
   ['redis', 'Redis', RedisView, 'layers'],
 ];
 
+// Pestañas que solo tienen sentido en servidores Linux
+const WIN_HIDDEN_TABS = ['seguridad', 'docker'];
+
 const App = {
   current: null, // vista montada
   sidebarItems: {},
@@ -86,6 +89,7 @@ const App = {
 
     api.servers.onStats((id, st) => {
       State.stats[id] = st;
+      if (st.platform) this.setPlatform(id, st.platform);
       if (!State.status[id] || State.status[id].state !== 'online') State.status[id] = { state: 'online', message: '' };
       const hist = (State.history[id] = State.history[id] || []);
       if (st.cpu !== null) {
@@ -103,9 +107,10 @@ const App = {
       if (Keys.is(e, 'settings')) { e.preventDefault(); this.go({ view: 'settings' }); return; }
       if (Keys.is(e, 'overview')) { e.preventDefault(); this.go({ view: 'overview' }); return; }
       const n = Keys.digit(e, 'serverTabs');
-      if (n >= 1 && n <= TABS.length && State.route.view === 'server') {
+      const tabs = State.route.view === 'server' ? this.tabsFor(State.route.id) : TABS;
+      if (n >= 1 && n <= tabs.length && State.route.view === 'server') {
         e.preventDefault();
-        this.go({ ...State.route, tab: TABS[n - 1][0] });
+        this.go({ ...State.route, tab: tabs[n - 1][0] });
       }
     });
 
@@ -301,7 +306,9 @@ const App = {
       DockerView.prefetch(s.id);
       FilesView.prefetch(s.id);
     }
-    const tab = TABS.find((t) => t[0] === route.tab) || TABS[0];
+    const tabs = this.tabsFor(s.id);
+    if (!State.platform[s.id] && status.state === 'online') api.servers.platform(s.id).then((p) => this.setPlatform(s.id, p === 'windows' ? 'windows' : 'linux')).catch(() => {});
+    const tab = tabs.find((t) => t[0] === route.tab) || tabs[0];
     this.statusEl = h('span', { class: 'sub' });
     view.append(
       h('div', { class: 'header' },
@@ -316,13 +323,24 @@ const App = {
         h('button', { class: 'btn', title: _t('Escritorio remoto (VNC) en una ventana aparte'), onclick: () => api.win.openVnc(s.id) }, icon('layout4'), _t('Escritorio')),
         h('button', { class: 'btn', onclick: () => ServerForm.open(s) }, icon('settings'), _t('Configurar'))),
       h('div', { class: 'tabs' },
-        ...TABS.map(([key, label], i) =>
+        isWinServer(s.id) ? h('span', { class: 'chip muted win-chip', title: _t('Servidor Windows: Seguridad y Docker son solo para Linux') }, 'Windows') : null,
+        ...tabs.map(([key, label], i) =>
           h('button', { class: 'tab' + (key === tab[0] ? ' active' : ''), title: Keys.label('serverTabs', i + 1), onclick: () => this.go({ ...route, tab: key }) }, label))));
     const body = h('div', { class: 'tab-body', style: tab[0] === 'resumen' ? {} : { overflow: 'hidden' } });
     view.append(body);
     this.current = tab[2];
     this.current.mount(body, s.id);
     this.updateHeader(s.id);
+  },
+
+  // Sistema del servidor: en Windows se ocultan las pestañas que son solo de Linux
+  setPlatform(id, p) {
+    if (!p || State.platform[id] === p) return;
+    State.platform[id] = p;
+    if (State.route.view === 'server' && State.route.id === id) this.go(State.route);
+  },
+  tabsFor(id) {
+    return isWinServer(id) ? TABS.filter(([k]) => !WIN_HIDDEN_TABS.includes(k)) : TABS;
   },
 
   updateHeader(id) {

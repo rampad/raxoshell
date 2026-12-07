@@ -34,6 +34,7 @@ macOS · Windows (x64 y ARM64) · Español / English · [Licencia MIT](LICENSE) 
 | ⚙️ **Sistema** | Servicios systemd, procesos (árbol, señales), tareas programadas (cron y timers), usuarios y grupos, sudo y claves SSH, revisión de seguridad. |
 | 🗄️ **Bases de datos** | Postgres (explorador de tablas, editor SQL, edición de filas) y Redis (claves por tipo, consola). |
 | 💾 **Copias de seguridad** | Imagen completa del servidor, carpetas, bases de datos (también en contenedores) o volúmenes Docker → al ordenador, a S3 o a otro servidor. Cifradas en tu equipo (AES-256-GCM), incrementales, programadas, con retención y restauración (archivos, bases de datos o la imagen entera en otro servidor). |
+| 🪟 **Servidores Windows** | Windows 10/11 y Windows Server con OpenSSH: terminal (PowerShell), métricas, archivos por SFTP, procesos y servicios de Windows. |
 | 🔗 **Red** | Túneles SSH con reconexión, servidor de salto (ProxyJump), importar desde `~/.ssh/config`. |
 | 🪟 **Escritorio remoto** | Visor VNC integrado (directo o a través de un servidor) y escritorios Windows por RDP con túnel automático. |
 | ⚡ **Comandos** | Fragmentos guardados y ejecución en varios servidores a la vez. |
@@ -63,7 +64,7 @@ Descarga el instalador de [Releases](../../releases) cuando haya una versión pu
 
 > Las versiones no están firmadas con un certificado de pago: en macOS ábrela la primera vez con clic derecho → *Abrir*; en Windows, SmartScreen avisa de «editor desconocido» (*Más información → Ejecutar de todas formas*).
 
-**Requisitos de los servidores:** Linux con SSH (pensado para Ubuntu / Debian; probado en Ubuntu 24.04). Si una acción necesita privilegios y tu usuario no tiene `sudo` sin contraseña, RaxoShell la pide y la guarda solo en memoria.
+**Requisitos de los servidores:** Linux con SSH (pensado para Ubuntu / Debian; probado en Ubuntu 24.04) o Windows con OpenSSH Server (probado en Windows 11). Si una acción necesita privilegios y tu usuario no tiene `sudo` sin contraseña, RaxoShell la pide y la guarda solo en memoria.
 
 ## Desarrollo
 
