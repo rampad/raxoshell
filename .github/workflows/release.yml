@@ -1,0 +1,131 @@
+# Compila RaxoShell en máquinas reales de macOS, Windows y Linux, comprueba que arranca en cada una y publica la versión.
+#  - Al subir una etiqueta vX.Y.Z (npm run release X.Y.Z): compila, prueba y publica en GitHub Releases.
+#  - A mano (Actions → «Compilar y publicar» → Run workflow): solo compila y prueba, sin publicar.
+# Las notas de la versión salen de docs/releases/vX.Y.Z.md si existe; si no, GitHub las genera con los commits.
+name: Compilar y publicar
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false' # sin certificados de pago: firma ad-hoc en Mac, sin firma en Windows
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF_NAME#v}" != "$V" ]]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de package.json ($V)"; exit 1
+          fi
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+
+  mac:
+    needs: version
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/gen-licenses.js
+      - name: Compilar (Apple Silicon e Intel)
+        run: npx electron-builder --mac dir --arm64 --x64 -c.directories.output=out
+      - name: Firma ad-hoc
+        run: |
+          for A in out/mac-arm64/RaxoShell.app out/mac/RaxoShell.app; do
+            xattr -cr "$A"
+            for f in "$A"/Contents/Frameworks/*.framework "$A"/Contents/Frameworks/*.app; do codesign --force --sign - "$f"; done
+            codesign --force --sign - "$A"
+            codesign --verify --deep --strict "$A"
+          done
+      - name: Prueba de arranque (Apple Silicon)
+        run: node scripts/ci/smoke.js out/mac-arm64/RaxoShell.app/Contents/MacOS/RaxoShell
+      - name: Empaquetar
+        run: |
+          V=${{ needs.version.outputs.v }}
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent out/mac-arm64/RaxoShell.app "dist/RaxoShell-$V-mac-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent out/mac/RaxoShell.app "dist/RaxoShell-$V-mac-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: dist/*, if-no-files-found: error }
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/gen-licenses.js
+      - name: Compilar (x64 y ARM64)
+        run: |
+          for ARCH in x64 arm64; do
+            npx electron-builder --win nsis --$ARCH -c.npmRebuild=false -c.directories.output=out-$ARCH
+          done
+      - name: Prueba de arranque (x64)
+        run: node scripts/ci/smoke.js out-x64/win-unpacked/RaxoShell.exe
+      - name: Reunir
+        run: mkdir -p dist && cp out-x64/RaxoShell-Setup-*-x64.exe out-arm64/RaxoShell-Setup-*-arm64.exe dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: dist/*, if-no-files-found: error }
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/gen-licenses.js
+      - name: Compilar (AppImage x86_64 y ARM64)
+        run: |
+          for ARCH in x64 arm64; do
+            npx electron-builder --linux AppImage --$ARCH -c.npmRebuild=false -c.directories.output=out-$ARCH
+          done
+      - name: Prueba de arranque (x86_64)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libxss1 libsecret-1-0 libnotify4 >/dev/null
+          A=$(ls out-x64/RaxoShell-*-x86_64.AppImage)
+          chmod +x "$A" && cd /tmp && "$GITHUB_WORKSPACE/$A" --appimage-extract >/dev/null && cd "$GITHUB_WORKSPACE"
+          xvfb-run -a node scripts/ci/smoke.js /tmp/squashfs-root/raxoshell --no-sandbox
+      - name: Reunir
+        run: mkdir -p dist && cp out-x64/RaxoShell-*.AppImage out-arm64/RaxoShell-*.AppImage dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: dist/*, if-no-files-found: error }
+
+  publish:
+    needs: [version, mac, windows, linux]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Publicar en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=${{ needs.version.outputs.v }}
+          ls -lh dist
+          NOTES="docs/releases/v$V.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "v$V" dist/* --title "RaxoShell $V" --notes-file "$NOTES"
+          else
+            gh release create "v$V" dist/* --title "RaxoShell $V" --generate-notes
+          fi

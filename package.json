@@ -14,7 +14,8 @@
     "dist:win": "bash scripts/build-win.sh",
     "licenses": "node scripts/gen-licenses.js",
     "release": "bash scripts/release.sh",
-    "dist:linux": "bash scripts/build-linux.sh"
+    "dist:linux": "bash scripts/build-linux.sh",
+    "release:local": "bash scripts/release-local.sh"
   },
   "build": {
     "appId": "local.raxoshell.app",
