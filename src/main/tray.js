@@ -92,6 +92,7 @@ function contextMenu() {
     ...prof,
     { label: _t('Abrir RaxoShell'), click: () => hooks.open?.({ view: 'overview' }) },
     { label: _t('Ajustes…'), click: () => hooks.open?.({ view: 'settings' }) },
+    { label: _t('Acerca de RaxoShell'), click: () => hooks.open?.({ about: true }) },
     { type: 'separator' },
     { label: _t('Salir de RaxoShell'), click: () => app.quit() },
   ]);

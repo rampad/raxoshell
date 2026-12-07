@@ -189,6 +189,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   app: {
     info: () => call('app:info'),
+    about: () => call('app:about'),
     settings: () => call('app:settings'),
     saveSettings: (s) => call('app:saveSettings', s),
     dataInfo: () => call('app:dataInfo'),

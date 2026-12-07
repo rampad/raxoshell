@@ -3,6 +3,7 @@
 # la firma en modo ad-hoc y la instala en ~/Applications.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+node scripts/gen-licenses.js   # licencias de terceros para la ventana «Acerca de»
 OUT="$HOME/Library/Caches/raxoshell-build"
 rm -rf "$OUT" "$HOME/Library/Caches/panel-build"
 CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dir --arm64 -c.directories.output="$OUT"

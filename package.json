@@ -11,7 +11,8 @@
     "vendor": "node scripts/build-vendor.js",
     "postinstall": "node scripts/brand-dev-electron.js",
     "brand-dev": "node scripts/brand-dev-electron.js",
-    "dist:win": "bash scripts/build-win.sh"
+    "dist:win": "bash scripts/build-win.sh",
+    "licenses": "node scripts/gen-licenses.js"
   },
   "build": {
     "appId": "local.raxoshell.app",
@@ -29,7 +30,7 @@
       "node_modules/**/*",
       "package.json"
     ],
-    "copyright": "Copyright © 2026",
+    "copyright": "Copyright © 2026 Benjamin (@rampad)",
     "directories": {
       "buildResources": "build"
     },
@@ -91,5 +92,9 @@
     "cpu-features": false,
     "ssh2": false,
     "electron-winstaller": false
+  },
+  "author": {
+    "name": "Benjamin",
+    "url": "https://github.com/rampad"
   }
 }

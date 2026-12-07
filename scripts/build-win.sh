@@ -4,6 +4,7 @@
 # Los módulos nativos opcionales de ssh2 (compilados para macOS) no se incluyen: ssh2 usa sus alternativas en JavaScript.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+node scripts/gen-licenses.js   # licencias de terceros para la ventana «Acerca de»
 mkdir -p dist
 rm -f dist/RaxoShell-Setup-*.exe
 for ARCH in x64 arm64; do

@@ -104,6 +104,16 @@ Los textos se escriben en español con `_t('Texto', ...args)`; la traducción in
 - Las copias cifradas se cifran **en tu equipo** antes de subirlas: ni S3 ni el servidor de destino ven su contenido.
 - RaxoShell no envía datos a ningún sitio. Los comentarios / reportes de errores son opcionales y muestran lo que se envía antes de mandarlo.
 
+## Apoya el proyecto
+
+RaxoShell es un proyecto independiente. Si te ahorra tiempo, puedes apoyarlo en **[GitHub Sponsors](https://github.com/sponsors/rampad)** ❤️ — los sponsors aparecen en la ventana *Acerca de* de la app.
+
+## Créditos y licencias
+
+Creado por **[Benjamin (@rampad)](https://github.com/rampad)**. Copyright © 2026. Todos los derechos reservados.
+
+RaxoShell se apoya en [Electron](https://www.electronjs.org/), [xterm.js](https://xtermjs.org/), [ssh2](https://github.com/mscdex/ssh2), [noVNC](https://novnc.com/), [node-postgres](https://node-postgres.com/), [ioredis](https://github.com/redis/ioredis) e iconos de estilo [Lucide](https://lucide.dev/). La lista completa de componentes de código abierto, con sus licencias, está en la app (*Ajustes → Acerca de → Licencias*) y se genera con `npm run licenses`. Los créditos, colaboradores y sponsors se editan en [`src/about.json`](src/about.json).
+
 ## Documentación
 
 El [manual completo](docs/MANUAL.md) detalla cada función, los atajos de teclado, las diferencias de la versión de Windows y la compilación para la Mac App Store.

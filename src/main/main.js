@@ -906,6 +906,15 @@ handle('app:info', () => ({
   sandboxed: ssh.SANDBOXED, mas: !!process.mas, version: require('../../package.json').version, name: app.getName(),
   electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node,
 }));
+// Ventana «Acerca de»: créditos, colaboradores, sponsors (src/about.json) y licencias de terceros (scripts/gen-licenses.js)
+handle('app:about', () => {
+  const read = (f, def) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')); } catch { return def; } };
+  return {
+    about: read('about.json', {}), licenses: read('renderer/licenses.json', []),
+    version: require('../../package.json').version, electron: process.versions.electron, chrome: process.versions.chrome,
+    node: process.versions.node, os: `${IS_MAC ? 'macOS' : IS_WIN ? 'Windows' : 'Linux'} ${os.release()} · ${process.arch}`, mas: !!process.mas,
+  };
+});
 handle('app:settings', () => appSettings());
 // Aviso único tras migrar desde el nombre anterior.
 handle('app:migration', () => {
@@ -1329,6 +1338,14 @@ function addSettingsMenu() {
   if (!appMenu) return;
   // al cambiar de idioma se vuelve a crear: quitar los anteriores
   for (const it of settingsItems) { const i = appMenu.items.indexOf(it); if (i >= 0) appMenu.items.splice(i, 1); }
+  // «Acerca de RaxoShell» abre nuestra ventana (créditos, sponsors, licencias) en vez del panel estándar
+  const aboutIdx = appMenu.items.findIndex((it) => it.role === 'about' || it.__raxoAbout);
+  if (aboutIdx >= 0) {
+    const about = new MenuItem({ label: _t('Acerca de RaxoShell'), click: () => openRoute({ about: true }) });
+    about.__raxoAbout = true;
+    appMenu.items.splice(aboutIdx, 1);
+    appMenu.insert(aboutIdx, about);
+  }
   const item = new MenuItem({ label: _t('Ajustes…'), accelerator: 'Cmd+,', click: () => {
     if (!win || win.isDestroyed()) createWindow();
     win.show();

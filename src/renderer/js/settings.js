@@ -218,7 +218,12 @@ const SettingsView = {
           h('div', {},
             h('div', { class: 'set-app' }, info.name || 'RaxoShell'),
             h('div', { class: 'set-hint' }, _t('Versión {0} · {1}', info.version, store)),
-            h('div', { class: 'set-hint faint' }, `Electron ${info.electron} · Chromium ${info.chrome.split('.')[0]}`))),
+            h('div', { class: 'set-hint faint' }, `Electron ${info.electron} · Chromium ${info.chrome.split('.')[0]}`)),
+          h('span', { class: 'spacer' }),
+          h('div', { class: 'set-about-btns' },
+            h('button', { type: 'button', class: 'btn small', onclick: () => AboutView.open() }, icon('info'), _t('Acerca de y créditos')),
+            h('button', { type: 'button', class: 'btn small', onclick: () => AboutView.open('licenses') }, icon('scale'), _t('Licencias')),
+            h('button', { type: 'button', class: 'btn small', onclick: () => AboutView.open('sponsors') }, icon('heart'), _t('Apoyar')))),
 
         section('General',
           row(_t('Apariencia'), _t('«Automático» sigue al modo claro u oscuro de macOS.'),

@@ -47,7 +47,10 @@ const App = {
     this.paletteKbd.textContent = Keys.label('palette');
     this.paletteKbd.hidden = !Keys.get('palette');
 
-    api.onNavigate((route) => this.go(route));
+    api.onNavigate((route) => {
+      if (route?.about) { if (!this.termWindow && !this.vncWindow) AboutView.open(); return; }
+      this.go(route);
+    });
     api.alerts.onChange((data) => this.setAlerts(data));
     api.alerts.list().then((data) => this.setAlerts(data)).catch(() => {});
     document.getElementById('nav-overview').onclick = () => this.go({ view: 'overview' });
